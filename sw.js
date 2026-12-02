@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vachat-v2';
+const CACHE_NAME = 'vachat-v3';
 
 const ASSETS = [
   './',
