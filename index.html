@@ -484,7 +484,6 @@
 
     .btn-inspect-cipher { background: none; border: none; cursor: pointer; font-size: 11px; opacity: 0.75; }
 
-    /* Панель действий с сообщением и цитаты */
     .reply-bar {
       background: var(--bg-secondary);
       padding: 8px 12px;
@@ -582,7 +581,6 @@
 
     .btn-send:disabled { background-color: #8696a0; cursor: not-allowed; }
 
-    /* ================= НАСТРОЙКИ И СОЗДАНИЕ ГРУППЫ ================= */
     .panel-content {
       flex: 1;
       overflow-y: auto;
@@ -612,10 +610,7 @@
       gap: 10px;
     }
 
-    .font-scale-group {
-      display: flex;
-      gap: 6px;
-    }
+    .font-scale-group { display: flex; gap: 6px; }
 
     .scale-btn {
       flex: 1;
@@ -687,7 +682,7 @@
       <div class="header-left">
         <div class="avatar" id="my-header-avatar" style="width:38px;height:38px;font-size:15px;">?</div>
         <div style="min-width:0;">
-          <div class="header-title">Мессенджер <span class="version-tag" id="version-label">v2.0.0</span></div>
+          <div class="header-title">Мессенджер <span class="version-tag" id="version-label">v2.1.0</span></div>
           <div class="header-user" id="current-user-label">@user</div>
         </div>
       </div>
@@ -824,7 +819,7 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "2.0.0";
+    const APP_VERSION = "2.1.0";
     document.getElementById("version-label").textContent = "v" + APP_VERSION;
 
     // ================= КРИПТОГРАФИЧЕСКИЙ МОДУЛЬ =================
@@ -886,19 +881,85 @@
       }
     };
 
-    // ================= ХРАНИЛИЩЕ И СОСТОЯНИЕ =================
+    // ================= ОБЛАЧНАЯ БАЗА FIREBASE (vachat-8fd59) =================
+    const FIREBASE_URL = "https://firebaseio.com";
+
     let users = JSON.parse(localStorage.getItem("e2e_users") || "{}");
     let groups = JSON.parse(localStorage.getItem("e2e_groups") || "{}");
     let messages = JSON.parse(localStorage.getItem("e2e_messages") || "[]");
     let currentUser = localStorage.getItem("e2e_current_user") || null;
 
-    let activeChat = null; // { type: 'dm' | 'group', id: string }
+    let activeChat = null;
     let activeSharedKey = null;
     let replyContext = null;
     let selectedMsgId = null;
     let authMode = "login";
 
     const EMOJIS = ["😀","😂","🥰","😎","🤔","😭","😡","👍","👎","❤️","🔥","🎉","🙏","🤝","👀","✅"];
+
+    async function syncToCloud() {
+      try {
+        const publicUsers = {};
+        for (const [nick, u] of Object.entries(users)) {
+          publicUsers[nick] = {
+            passHash: u.passHash,
+            publicKeyJwk: u.publicKeyJwk,
+            avatar: u.avatar || null
+          };
+        }
+        await fetch(`${FIREBASE_URL}/users.json`, { method: "PUT", body: JSON.stringify(publicUsers) });
+        await fetch(`${FIREBASE_URL}/groups.json`, { method: "PUT", body: JSON.stringify(groups) });
+        await fetch(`${FIREBASE_URL}/messages.json`, { method: "PUT", body: JSON.stringify(messages) });
+      } catch (e) {}
+    }
+
+    async function pullFromCloud() {
+      try {
+        const [uRes, gRes, mRes] = await Promise.all([
+          fetch(`${FIREBASE_URL}/users.json`),
+          fetch(`${FIREBASE_URL}/groups.json`),
+          fetch(`${FIREBASE_URL}/messages.json`)
+        ]);
+        const cloudUsers = await uRes.json();
+        const cloudGroups = await gRes.json();
+        const cloudMsgs = await mRes.json();
+
+        let changed = false;
+
+        if (cloudUsers) {
+          for (const [nick, cu] of Object.entries(cloudUsers)) {
+            if (!users[nick]) {
+              users[nick] = cu;
+              changed = true;
+            } else if (users[nick].avatar !== cu.avatar || users[nick].passHash !== cu.passHash) {
+              users[nick].avatar = cu.avatar;
+              users[nick].passHash = cu.passHash;
+              changed = true;
+            }
+          }
+          if (changed) localStorage.setItem("e2e_users", JSON.stringify(users));
+        }
+
+        if (cloudGroups && JSON.stringify(cloudGroups) !== JSON.stringify(groups)) {
+          groups = cloudGroups;
+          localStorage.setItem("e2e_groups", JSON.stringify(groups));
+          changed = true;
+        }
+
+        if (Array.isArray(cloudMsgs) && JSON.stringify(cloudMsgs) !== JSON.stringify(messages)) {
+          messages = cloudMsgs;
+          localStorage.setItem("e2e_messages", JSON.stringify(messages));
+          changed = true;
+        }
+
+        if (changed && currentUser) {
+          if (activeChat) await renderMessages();
+          else { await renderChats(); renderPeople(); }
+        }
+      } catch (e) {}
+    }
+
+    setInterval(pullFromCloud, 3000);
 
     const authScreen = document.getElementById("auth-screen");
     const mainScreen = document.getElementById("main-screen");
@@ -921,7 +982,7 @@
     }
 
     window.addEventListener("popstate", () => {
-      if (currentUser && !mainScreen.classList.contains("hidden") === false) {
+      if (currentUser && mainScreen.classList.contains("hidden")) {
         activeChat = null;
         activeSharedKey = null;
         openMainScreen(false);
@@ -987,61 +1048,6 @@
       const isPass = passInput.type === "password";
       passInput.type = isPass ? "text" : "password";
       confirmPassInput.type = isPass ? "text" : "password";
-      e.target.textContent = isPass ? "Скрыть" : "Показать";
-    });
-
-    loginBtn.addEventListener("click", async () => {
-      const nick = nickInput.value.trim().toLowerCase();
-      const pass = passInput.value.trim();
-      const confirmPass = confirmPassInput.value.trim();
-
-      if (!/^[a-z0-9_]{3,20}$/.test(nick)) {
-        authError.textContent = "Ник: от 3 до 20 символов (латиница, цифры, _).";
-        authError.classList.remove("hidden");
-        return;
-      }
-      if (pass.length < 4) {
-        authError.textContent = "Пароль должен быть не короче 4 символов.";
-        authError.classList.remove("hidden");
-        return;
-      }
-
-      const passHash = await CryptoE2E.hashPassword(pass);
-      if (authMode === "register") {
-        if (users[nick]) {
-          authError.textContent = "Этот ник уже занят.";
-          authError.classList.remove("hidden");
-          return;
-        }
-        if (pass !== confirmPass) {
-          authError.textContent = "Пароли не совпадают.";
-          authError.classList.remove("hidden");
-          return;
-        }
-        const keys = await CryptoE2E.generateKeyPair();
-        users[nick] = { passHash, ...keys, avatar: null };
-        localStorage.setItem("e2e_users", JSON.stringify(users));
-      } else {
-        if (!users[nick] || users[nick].passHash !== passHash) {
-          authError.textContent = "Неверный ник или пароль.";
-          authError.classList.remove("hidden");
-          return;
-        }
-      }
-
-      currentUser = nick;
-      localStorage.setItem("e2e_current_user", currentUser);
-      nickInput.value = ""; passInput.value = ""; confirmPassInput.value = "";
-      history.replaceState({ screen: "main" }, "", "#main");
-      openMainScreen(false);
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      currentUser = null;
-      localStorage.removeItem("e2e_current_user");
-      setAuthMode("login");
-      navigateToScreen("auth", false);
-    });
     // ================= ГЛАВНЫЙ ЭКРАН: ЧАТЫ, ГРУППЫ И ЛЮДИ =================
     const tabChats = document.getElementById("tab-chats");
     const tabPeople = document.getElementById("tab-people");
@@ -1056,13 +1062,14 @@
       messages = messages.filter(m => !m.expiresAt || m.expiresAt > now);
       if (messages.length !== before) {
         localStorage.setItem("e2e_messages", JSON.stringify(messages));
+        syncToCloud();
       }
     }
 
     async function openMainScreen(pushHistory = true) {
       purgeExpiredMessages();
       navigateToScreen("main", pushHistory);
-      document.getElementById("current-user-label").textContent = "@" + currentUser + " • E2E активен";
+      document.getElementById("current-user-label").textContent = "@" + currentUser + " • Облако E2E";
       renderAvatarEl(document.getElementById("my-header-avatar"), currentUser);
       await renderChats();
       renderPeople();
@@ -1094,7 +1101,7 @@
       const peers = Object.keys(users).filter(u => u !== currentUser && u.includes(q));
 
       if (peers.length === 0) {
-        peopleList.innerHTML = `<div class="empty-state">Пользователей пока нет.<br>Зарегистрируйте второй аккаунт для теста или пригласите друзей.</div>`;
+        peopleList.innerHTML = `<div class="empty-state">Пользователей пока нет.<br>Отправьте ссылку на сайт другу — после его регистрации он появится здесь!</div>`;
         return;
       }
 
@@ -1119,9 +1126,8 @@
       chatsList.innerHTML = "";
       const items = [];
 
-      // Группы, в которых состоит пользователь
       Object.values(groups).forEach(g => {
-        if (g.members.includes(currentUser)) {
+        if (g.members && g.members.includes(currentUser)) {
           const gMsgs = messages.filter(m => m.chatType === "group" && m.to === g.id);
           const last = gMsgs[gMsgs.length - 1];
           items.push({
@@ -1135,7 +1141,6 @@
         }
       });
 
-      // Личные переписки
       const dmPeers = new Set();
       messages.forEach(m => {
         if (m.chatType !== "group") {
@@ -1223,6 +1228,7 @@
         createdAt: Date.now()
       };
       localStorage.setItem("e2e_groups", JSON.stringify(groups));
+      await syncToCloud();
       openChat("group", groupId);
     });
 
