@@ -551,9 +551,123 @@
       cursor: not-allowed;
     }
   </style>
-  <style id="theme-and-settings-styles">
+  <style id="hybrid-ui-styles">
   :root {
     --app-font-size: 16px;
+    --bg-main: #f4f6f9;
+    --bg-surface: #ffffff;
+    --bg-chat: #e6ebf1;
+    --header-bg: #1e293b;
+    --accent: #2563eb;
+    --bubble-out: #dbeafe;
+    --bubble-in: #ffffff;
+    --text-main: #0f172a;
+    --text-sub: #64748b;
+    --border-color: #e2e8f0;
+  }
+  body.dark-theme {
+    --bg-main: #0b0f17;
+    --bg-surface: #131a26;
+    --bg-chat: #080b12;
+    --header-bg: #131a26;
+    --accent: #3b82f6;
+    --bubble-out: #1e3a8a;
+    --bubble-in: #1e293b;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --border-color: #1e293b;
+  }
+  html, body {
+    font-size: var(--app-font-size) !important;
+    background-color: var(--bg-main) !important;
+    color: var(--text-main) !important;
+  }
+  #auth-screen, #main-screen, #chat-screen {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+  }
+  #chat-screen { background-color: var(--bg-chat) !important; }
+  .header, .chat-header, .tabs {
+    background: var(--header-bg) !important;
+    color: #ffffff !important;
+  }
+  .tab { color: rgba(255,255,255,0.65) !important; }
+  .tab.active {
+    color: #ffffff !important;
+    border-bottom: 3px solid var(--accent) !important;
+  }
+  .chat-item, .person-item, .auth-card {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+  }
+  .item-sub, .item-time, .auth-subtitle { color: var(--text-sub) !important; }
+  .msg-bubble {
+    border-radius: 16px !important;
+    padding: 9px 13px !important;
+  }
+  .msg-out {
+    background-color: var(--bubble-out) !important;
+    color: var(--text-main) !important;
+    border-bottom-right-radius: 4px !important;
+  }
+  .msg-in {
+    background-color: var(--bubble-in) !important;
+    color: var(--text-main) !important;
+    border-bottom-left-radius: 4px !important;
+  }
+  .chat-input-bar {
+    background: var(--bg-surface) !important;
+    border-top: 1px solid var(--border-color) !important;
+  }
+  .msg-input, .search-input, .auth-input {
+    background-color: var(--bg-main) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+  .btn-send, .btn-primary { background-color: var(--accent) !important; }
+  #drawerOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 9998;
+  }
+  #sideDrawer {
+    position: fixed;
+    top: 0;
+    left: -290px;
+    width: 275px;
+    height: 100dvh;
+    background: var(--bg-surface);
+    color: var(--text-main);
+    z-index: 9999;
+    transition: left 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+  }
+  #sideDrawer.open { left: 0; }
+  .drawer-head { background: var(--header-bg); color: #fff; padding: 24px 18px 18px; }
+  .drawer-body { padding: 16px; flex: 1; overflow-y: auto; }
+  .drawer-section { margin-bottom: 20px; }
+  .drawer-label { font-size: 12px; color: var(--text-sub); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
+  .chip-group { display: flex; gap: 6px; }
+  .chip-btn {
+    flex: 1; padding: 8px; border-radius: 10px;
+    border: 1px solid var(--border-color); background: var(--bg-main);
+    color: var(--text-main); font-size: 13px; cursor: pointer;
+  }
+  .chip-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .drawer-action {
+    width: 100%; padding: 12px; margin-top: 8px; border-radius: 10px;
+    border: 1px solid var(--border-color); background: var(--bg-main);
+    color: var(--text-main); text-align: left; font-size: 14px; cursor: pointer;
+  }
+  .btn-burger { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding-right: 10px; }
+  .chat-photo { max-width: 100%; max-height: 260px; border-radius: 10px; display: block; margin-top: 4px; }
+  </style>
+  
   }
   html, body {
     font-size: var(--app-font-size) !important;
@@ -1219,37 +1333,47 @@
     });
   }
   </script>
-  <script>
-  // Фиксируем базовое состояние, чтобы случайный свайп назад не закрывал приложение
-  history.replaceState({ page: 'main' }, '');
-  history.pushState({ page: 'app' }, '');
+  <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+<div id="sideDrawer">
+  <div class="drawer-head">
+    <div style="font-size: 19px; font-weight: 700;" id="drawerUserNick">@user</div>
+    <div style="font-size: 12px; color: #93c5fd; margin-top: 4px;">🔒 E2E ECDH P-256 + AES-256</div>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-label">Тема оформления</div>
+      <div class="chip-group">
+        <button class="chip-btn" id="theme-light" onclick="setTheme('light')">☀️ Светлая</button>
+        <button class="chip-btn" id="theme-dark" onclick="setTheme('dark')">🌙 Тёмная</button>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">Размер шрифта</div>
+      <div class="chip-group">
+        <button class="chip-btn" id="font-14" onclick="setFontSize('14px')">Мелкий</button>
+        <button class="chip-btn" id="font-16" onclick="setFontSize('16px')">Обычный</button>
+        <button class="chip-btn" id="font-19" onclick="setFontSize('19px')">Крупный</button>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">Аккаунт</div>
+      <button class="drawer-action" onclick="toggleDrawer(false); logoutToAuth('register');">➕ Новый аккаунт</button>
+      <button class="drawer-action" style="color: #ef4444;" onclick="toggleDrawer(false); logoutToAuth('login');">🚪 Выйти</button>
+    </div>
+  </div>
+</div>
 
-  window.addEventListener('popstate', () => {
-    // Ищем вашу кнопку возврата со стрелкой "←"
-    const buttons = Array.from(document.querySelectorAll('button'));
-    const backBtn = buttons.find(btn => btn.textContent.trim() === '←' && btn.offsetParent !== null);
+<input type="file" id="photoPicker" accept="image/*" style="display:none" onchange="sendEncryptedPhoto(event)">
 
-    if (backBtn) {
-      // Если открыт чат — нажимаем вашу стрелку "←"
-      backBtn.click();
-    }
-    
-    // Возвращаем запись в историю, чтобы следующий свайп тоже не выкинул из мессенджера
-    history.pushState({ page: 'app' }, '');
-  });
-  </script>  
-  <script>
-  // --- 1. НАСТРОЙКИ ТЕМЫ И ШРИФТА ---
-  function toggleSettings(show) {
-    document.getElementById('settingsModal').style.display = show ? 'flex' : 'none';
+<script>
+  function toggleDrawer(open) {
+    document.getElementById('drawerUserNick').textContent = '@' + (currentUser || 'user');
+    document.getElementById('sideDrawer').classList.toggle('open', open);
+    document.getElementById('drawerOverlay').style.display = open ? 'block' : 'none';
   }
 
   function setTheme(mode) {
-    if (mode === 'dark') {
-      document.body.classList.add('dark-theme');
-    } else {
-      document.body.classList.remove('dark-theme');
-    }
+    document.body.classList.toggle('dark-theme', mode === 'dark');
     localStorage.setItem('vachat_theme', mode);
     document.getElementById('theme-light').classList.toggle('active', mode === 'light');
     document.getElementById('theme-dark').classList.toggle('active', mode === 'dark');
@@ -1263,49 +1387,78 @@
     });
   }
 
-  // Применяем сохранённые настройки при запуске
   setTheme(localStorage.getItem('vachat_theme') || 'light');
   setFontSize(localStorage.getItem('vachat_font') || '16px');
 
-  // --- 2. ВИЗУАЛЬНАЯ КНОПКА ФОТО РЯДОМ СО СМАЙЛИКОМ ---
-  function injectPhotoButton() {
-    if (document.getElementById('attachPhotoBtn')) return;
-    const buttons = Array.from(document.querySelectorAll('button'));
-    const emojiBtn = buttons.find(b => b.textContent.includes('😊'));
-    if (emojiBtn && emojiBtn.parentElement) {
+  setInterval(() => {
+    const header = document.querySelector('#main-screen .header');
+    if (header && !document.getElementById('burgerBtn')) {
+      const burger = document.createElement('button');
+      burger.id = 'burgerBtn';
+      burger.className = 'btn-burger';
+      burger.textContent = '☰';
+      burger.onclick = () => toggleDrawer(true);
+      header.style.justifyContent = 'flex-start';
+      header.insertBefore(burger, header.firstChild);
+      const oldActions = header.querySelector('.header-actions');
+      if (oldActions) oldActions.style.display = 'none';
+    }
+
+    const emojiBtn = document.getElementById('emoji-toggle-btn');
+    if (emojiBtn && !document.getElementById('attachPhotoBtn')) {
       const photoBtn = document.createElement('button');
       photoBtn.id = 'attachPhotoBtn';
       photoBtn.type = 'button';
+      photoBtn.className = emojiBtn.className;
       photoBtn.textContent = '📎';
-      photoBtn.title = 'Прикрепить фото';
-      photoBtn.style.cssText = emojiBtn.style.cssText;
       photoBtn.onclick = () => document.getElementById('photoPicker').click();
       emojiBtn.parentElement.insertBefore(photoBtn, emojiBtn);
     }
-  }
-  setInterval(injectPhotoButton, 1000);
 
-  // Сжатие выбранного фото в Base64
-  function onPhotoSelected(event) {
+    document.querySelectorAll('.msg-bubble').forEach(b => {
+      if (b.dataset.imgChecked) return;
+      const m = b.innerHTML.match(/(data:image\/[a-zA-Z]+;base64,[A-Za-z0-9+/=]+)/);
+      if (m) b.innerHTML = b.innerHTML.replace(m[1], `<img src="${m[1]}" class="chat-photo">`);
+      b.dataset.imgChecked = '1';
+    });
+  }, 400);
+
+  function sendEncryptedPhoto(event) {
     const file = event.target.files[0];
-    if (!file) return;
+    if (!file || !activePeer || !activeSharedKey) return;
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 800 / img.width);
+        const scale = Math.min(1, 700 / img.width);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        window.selectedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
-        alert('Фото выбрано и сжато!');
+        const encrypted = await CryptoE2E.encryptMessage(canvas.toDataURL('image/jpeg', 0.65), activeSharedKey);
+        const now = new Date();
+        const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+        messages.push({ from: currentUser, to: activePeer, iv: encrypted.iv, cipher: encrypted.cipher, time });
+        localStorage.setItem('e2e_messages', JSON.stringify(messages));
+        if (typeof renderMessages === 'function') renderMessages();
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
     event.target.value = '';
   }
-  </script>
+
+  history.replaceState({ page: 'main' }, '');
+  history.pushState({ page: 'app' }, '');
+  window.addEventListener('popstate', () => {
+    if (document.getElementById('sideDrawer').classList.contains('open')) {
+      toggleDrawer(false);
+    } else {
+      const backBtn = document.getElementById('back-btn');
+      if (backBtn && backBtn.offsetParent !== null) backBtn.click();
+    }
+    history.pushState({ page: 'app' }, '');
+  });
+    </script> 
 </body>
 </html>
