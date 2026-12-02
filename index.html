@@ -1116,5 +1116,24 @@
     });
   }
   </script>
+  <script>
+  // Фиксируем базовое состояние, чтобы случайный свайп назад не закрывал приложение
+  history.replaceState({ page: 'main' }, '');
+  history.pushState({ page: 'app' }, '');
+
+  window.addEventListener('popstate', () => {
+    // Ищем вашу кнопку возврата со стрелкой "←"
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const backBtn = buttons.find(btn => btn.textContent.trim() === '←' && btn.offsetParent !== null);
+
+    if (backBtn) {
+      // Если открыт чат — нажимаем вашу стрелку "←"
+      backBtn.click();
+    }
+    
+    // Возвращаем запись в историю, чтобы следующий свайп тоже не выкинул из мессенджера
+    history.pushState({ page: 'app' }, '');
+  });
+  </script>  
 </body>
 </html>
