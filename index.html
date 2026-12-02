@@ -8,6 +8,35 @@
   <meta http-equiv="Expires" content="0" />
   <title>Мой Мессенджер (E2E AES-256)</title>
   <style>
+    :root {
+      --bg-body: #d1d7db;
+      --bg-app: #ffffff;
+      --bg-secondary: #f0f2f5;
+      --bg-chat: #efeae2;
+      --bg-msg-out: #d9fdd3;
+      --bg-msg-in: #ffffff;
+      --text-main: #111b21;
+      --text-sub: #667781;
+      --border-color: #e9edef;
+      --accent: #008069;
+      --accent-hover: #006a57;
+      --msg-font-size: 15px;
+    }
+
+    body.dark-theme {
+      --bg-body: #0b141a;
+      --bg-app: #111b21;
+      --bg-secondary: #202c33;
+      --bg-chat: #0b141a;
+      --bg-msg-out: #005c4b;
+      --bg-msg-in: #202c33;
+      --text-main: #e9edef;
+      --text-sub: #8696a0;
+      --border-color: #222e35;
+      --accent: #00a884;
+      --accent-hover: #008069;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -16,19 +45,16 @@
     }
 
     body {
-      background-color: #d1d7db;
-      color: #111b21;
+      background-color: var(--bg-body);
+      color: var(--text-main);
       height: 100dvh;
       display: flex;
       justify-content: center;
       overflow: hidden;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    /* Плашка автообновления */
     .update-banner {
       position: fixed;
       top: 0;
@@ -46,26 +72,24 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     }
 
-    /* Контейнер приложения */
-    #auth-screen, #main-screen, #chat-screen {
+    #auth-screen, #main-screen, #chat-screen, #settings-screen, #group-create-screen {
       width: 100%;
       max-width: 520px;
       height: 100dvh;
-      background-color: #ffffff;
+      background-color: var(--bg-app);
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
 
-    /* ================= ЭКРАН АВТОРИЗАЦИИ / РЕГИСТРАЦИИ ================= */
     #auth-screen {
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(180deg, #008069 0%, #008069 32%, #efeae2 32%, #efeae2 100%);
+      background: linear-gradient(180deg, #008069 0%, #008069 32%, var(--bg-chat) 32%, var(--bg-chat) 100%);
     }
 
     .auth-card {
-      background: #ffffff;
+      background: var(--bg-app);
       width: 100%;
       max-width: 400px;
       padding: 28px 24px;
@@ -74,17 +98,8 @@
       text-align: center;
     }
 
-    .auth-card h2 {
-      font-size: 22px;
-      margin-bottom: 6px;
-      color: #111b21;
-    }
-
-    .auth-subtitle {
-      font-size: 13px;
-      color: #667781;
-      margin-bottom: 14px;
-    }
+    .auth-card h2 { font-size: 22px; margin-bottom: 6px; color: var(--text-main); }
+    .auth-subtitle { font-size: 13px; color: var(--text-sub); margin-bottom: 14px; }
 
     .e2e-badge {
       display: inline-block;
@@ -99,7 +114,7 @@
 
     .auth-mode-tabs {
       display: flex;
-      background: #f0f2f5;
+      background: var(--bg-secondary);
       border-radius: 10px;
       padding: 4px;
       margin-bottom: 16px;
@@ -113,77 +128,47 @@
       border-radius: 8px;
       font-size: 14px;
       font-weight: 600;
-      color: #667781;
+      color: var(--text-sub);
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .auth-mode-btn.active {
-      background: #ffffff;
-      color: #008069;
+      background: var(--bg-app);
+      color: var(--accent);
       box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
 
-    .input-group {
-      position: relative;
-      display: flex;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .input-prefix {
-      position: absolute;
-      left: 14px;
-      color: #667781;
-      font-weight: 600;
-      font-size: 15px;
-    }
+    .input-group { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
+    .input-prefix { position: absolute; left: 14px; color: var(--text-sub); font-weight: 600; font-size: 15px; }
 
     .auth-input {
       width: 100%;
       padding: 12px 14px;
-      border: 1px solid #d1d7db;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       font-size: 15px;
+      background: var(--bg-app);
+      color: var(--text-main);
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    .auth-input:focus {
-      border-color: #008069;
-    }
-
-    .auth-input.with-prefix {
-      padding-left: 32px;
-    }
+    .auth-input:focus { border-color: var(--accent); }
+    .auth-input.with-prefix { padding-left: 32px; }
 
     .password-toggle {
       position: absolute;
       right: 12px;
       background: none;
       border: none;
-      color: #008069;
+      color: var(--accent);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .auth-hint {
-      font-size: 12px;
-      color: #667781;
-      line-height: 1.4;
-      margin-bottom: 16px;
-      text-align: left;
-    }
-
-    .error-msg {
-      background: #fee2e2;
-      color: #b91c1c;
-      font-size: 13px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
+    .auth-hint { font-size: 12px; color: var(--text-sub); line-height: 1.4; margin-bottom: 16px; text-align: left; }
+    .error-msg { background: #fee2e2; color: #b91c1c; font-size: 13px; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
+    .success-msg { background: #dcfce7; color: #15803d; font-size: 13px; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
 
     .btn-primary {
       width: 100%;
@@ -195,30 +180,37 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.2s;
     }
 
-    .btn-primary:hover {
-      background-color: #006a57;
-    }
-
-    /* ================= ГЛАВНЫЙ ЭКРАН (ЧАТЫ / ЛЮДИ) ================= */
-    #main-screen {
+    .btn-primary:hover { background-color: #006a57; }
+    .btn-secondary { background-color: var(--bg-secondary); color: var(--text-main); margin-top: 8px; }
+    .btn-danger { background-color: #dc2626; margin-top: 8px; }
+    /* ================= ГЛАВНЫЙ ЭКРАН И ШАПКИ ================= */
+    #main-screen, #chat-screen, #settings-screen, #group-create-screen {
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
     .header {
       background-color: #008069;
       color: #ffffff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .header-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -237,27 +229,29 @@
       font-size: 12px;
       color: #d9fdd3;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .btn-header {
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       border: none;
-      padding: 6px 10px;
+      padding: 7px 9px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-header:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
+    .btn-header:hover { background: rgba(255, 255, 255, 0.25); }
 
     .tabs {
       display: flex;
@@ -268,8 +262,8 @@
     .tab {
       flex: 1;
       text-align: center;
-      padding: 12px;
-      font-size: 14px;
+      padding: 11px;
+      font-size: 13px;
       font-weight: 600;
       text-transform: uppercase;
       cursor: pointer;
@@ -283,8 +277,8 @@
 
     .search-box {
       padding: 10px 12px;
-      background-color: #f0f2f5;
-      border-bottom: 1px solid #e9edef;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
     }
 
     .search-input {
@@ -293,7 +287,8 @@
       border: none;
       border-radius: 8px;
       font-size: 14px;
-      background: #ffffff;
+      background: var(--bg-app);
+      color: var(--text-main);
       outline: none;
     }
 
@@ -307,14 +302,12 @@
       align-items: center;
       gap: 12px;
       padding: 12px 16px;
-      border-bottom: 1px solid #f0f2f5;
+      border-bottom: 1px solid var(--border-color);
       cursor: pointer;
       transition: background 0.15s;
     }
 
-    .list-item:hover {
-      background-color: #f5f6f6;
-    }
+    .list-item:hover { background-color: var(--bg-secondary); }
 
     .avatar {
       width: 46px;
@@ -329,55 +322,25 @@
       justify-content: center;
       flex-shrink: 0;
       text-transform: uppercase;
-    }
-
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 3px;
-    }
-
-    .item-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: #111b21;
-    }
-
-    .item-time {
-      font-size: 11px;
-      color: #667781;
-    }
-
-    .item-sub {
-      font-size: 13px;
-      color: #667781;
-      white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      object-fit: cover;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #667781;
-      font-size: 14px;
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
-    /* ================= ЭКРАН ПЕРЕПИСКИ ================= */
-    #chat-screen {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      background-color: #efeae2;
-      position: relative;
-    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+    .item-name { font-size: 16px; font-weight: 600; color: var(--text-main); }
+    .item-time { font-size: 11px; color: var(--text-sub); }
+    .item-sub { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); font-size: 14px; }
+
+    /* ================= ЭКРАН ЧАТА И МЕДИА ================= */
+    #chat-screen { background-color: var(--bg-chat); }
 
     .chat-header {
       background-color: #008069;
@@ -400,24 +363,22 @@
       line-height: 1;
     }
 
-    .chat-header-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .chat-header-info { flex: 1; min-width: 0; }
+    .chat-peer-name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-e2e-status { font-size: 11px; color: #d9fdd3; }
 
-    .chat-peer-name {
-      font-size: 17px;
+    .timer-select {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 12px;
       font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      outline: none;
+      cursor: pointer;
     }
-
-    .chat-e2e-status {
-      font-size: 11px;
-      color: #d9fdd3;
-    }
-
+    .timer-select option { color: #111b21; background: #ffffff; }
     .messages-area {
       flex: 1;
       overflow-y: auto;
@@ -437,36 +398,73 @@
       text-align: center;
       max-width: 90%;
       margin-bottom: 6px;
-      box-shadow: 0 1px 1px rgba(0,0,0,0.06);
     }
 
     .msg-bubble {
-      max-width: 78%;
+      max-width: 80%;
       padding: 8px 12px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: var(--msg-font-size);
       line-height: 1.4;
       word-wrap: break-word;
       position: relative;
       box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+      color: var(--text-main);
+      cursor: pointer;
     }
 
-    .msg-out {
-      align-self: flex-end;
-      background-color: #d9fdd3;
-      border-top-right-radius: 2px;
+    .msg-out { align-self: flex-end; background-color: var(--bg-msg-out); border-top-right-radius: 2px; }
+    .msg-in { align-self: flex-start; background-color: var(--bg-msg-in); border-top-left-radius: 2px; }
+
+    .msg-sender-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
     }
 
-    .msg-in {
-      align-self: flex-start;
-      background-color: #ffffff;
-      border-top-left-radius: 2px;
+    .msg-quote {
+      background: rgba(0, 0, 0, 0.06);
+      border-left: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: var(--text-sub);
+    }
+
+    .msg-img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .msg-audio {
+      width: 210px;
+      height: 36px;
+      margin-top: 4px;
+    }
+
+    .msg-reactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .reaction-pill {
+      background: rgba(0, 128, 105, 0.14);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 12px;
     }
 
     .msg-cipher-preview {
       font-family: monospace;
       font-size: 10px;
-      color: #008069;
+      color: var(--accent);
       background: rgba(0, 128, 105, 0.08);
       padding: 4px 6px;
       border-radius: 6px;
@@ -481,88 +479,100 @@
       gap: 5px;
       margin-top: 3px;
       font-size: 11px;
-      color: #667781;
+      color: var(--text-sub);
     }
 
-    .btn-inspect-cipher {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 11px;
-      opacity: 0.75;
-      padding: 0;
+    .btn-inspect-cipher { background: none; border: none; cursor: pointer; font-size: 11px; opacity: 0.75; }
+
+    /* Панель действий с сообщением и цитаты */
+    .reply-bar {
+      background: var(--bg-secondary);
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
     }
 
-    .btn-inspect-cipher:hover {
-      opacity: 1;
+    .msg-action-popup {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
     }
 
-    /* Панель смайликов */
+    .react-choice { background: none; border: none; font-size: 22px; cursor: pointer; }
+    .reply-choice { background: var(--accent); color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
     .emoji-picker {
-      background: #ffffff;
-      border-top: 1px solid #e9edef;
+      background: var(--bg-app);
+      border-top: 1px solid var(--border-color);
       padding: 10px;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       gap: 6px;
-      max-height: 170px;
+      max-height: 160px;
       overflow-y: auto;
     }
 
-    .emoji-btn {
-      background: none;
-      border: none;
-      font-size: 22px;
-      padding: 4px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .emoji-btn:hover {
-      background: #f0f2f5;
-    }
+    .emoji-btn { background: none; border: none; font-size: 22px; padding: 4px; border-radius: 8px; cursor: pointer; }
 
     .chat-input-bar {
       display: flex;
       align-items: center;
-      padding: 8px 10px;
-      background-color: #f0f2f5;
-      gap: 8px;
+      padding: 8px 8px;
+      background-color: var(--bg-secondary);
+      gap: 6px;
     }
 
-    .btn-emoji {
+    .btn-icon {
       background: none;
       border: none;
-      font-size: 24px;
+      font-size: 20px;
       cursor: pointer;
-      padding: 4px;
-      line-height: 1;
+      padding: 6px;
       border-radius: 50%;
+      color: var(--text-main);
     }
 
-    .btn-emoji:hover {
-      background: #e2e6ea;
+    .btn-icon.recording {
+      background: #fee2e2;
+      color: #dc2626;
+      animation: pulse 1s infinite;
     }
+
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
     .msg-input {
       flex: 1;
-      padding: 11px 15px;
+      padding: 10px 14px;
       border: none;
       border-radius: 22px;
       font-size: 15px;
       outline: none;
-      background: #ffffff;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-width: 0;
     }
 
     .btn-send {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background-color: #008069;
       color: #ffffff;
       border: none;
-      font-size: 18px;
+      font-size: 17px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -570,23 +580,76 @@
       flex-shrink: 0;
     }
 
-    .btn-send:active {
-      background-color: #006a57;
+    .btn-send:disabled { background-color: #8696a0; cursor: not-allowed; }
+
+    /* ================= НАСТРОЙКИ И СОЗДАНИЕ ГРУППЫ ================= */
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .btn-send:disabled {
-      background-color: #8696a0;
-      cursor: not-allowed;
+    .setting-card {
+      background: var(--bg-secondary);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .setting-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .font-scale-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .scale-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-app);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scale-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .member-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-
   <div id="update-banner" class="update-banner hidden">
     🔄 Доступна новая версия. Обновляем приложение...
   </div>
 
-  <!-- Экран авторизации / регистрации -->
+  <!-- 1. ЭКРАН АВТОРИЗАЦИИ / РЕГИСТРАЦИИ -->
   <div id="auth-screen">
     <div class="auth-card">
       <h2>Мой Мессенджер</h2>
@@ -613,22 +676,24 @@
       </div>
 
       <p class="auth-hint" id="auth-hint-text">Введи свой ник и пароль для входа в аккаунт.</p>
-
       <div id="auth-error" class="error-msg hidden"></div>
-
       <button id="login-btn" class="btn-primary">Войти</button>
     </div>
   </div>
 
-  <!-- Главный экран (Чаты / Люди) -->
+  <!-- 2. ГЛАВНЫЙ ЭКРАН (ЧАТЫ / ЛЮДИ) -->
   <div id="main-screen" class="hidden">
     <div class="header">
-      <div>
-        <div class="header-title">Мессенджер <span class="version-tag" id="version-label">v1.0.0</span></div>
-        <div class="header-user" id="current-user-label">@user</div>
+      <div class="header-left">
+        <div class="avatar" id="my-header-avatar" style="width:38px;height:38px;font-size:15px;">?</div>
+        <div style="min-width:0;">
+          <div class="header-title">Мессенджер <span class="version-tag" id="version-label">v2.0.0</span></div>
+          <div class="header-user" id="current-user-label">@user</div>
+        </div>
       </div>
       <div class="header-actions">
-        <button id="switch-auth-btn" class="btn-header">Вход / Регистрация</button>
+        <button id="open-group-btn" class="btn-header" title="Создать группу">👥+</button>
+        <button id="open-settings-btn" class="btn-header" title="Настройки">⚙️</button>
         <button id="logout-btn" class="btn-header">Выйти</button>
       </div>
     </div>
@@ -646,7 +711,7 @@
     <div id="people-list" class="list-container hidden"></div>
   </div>
 
-  <!-- Экран диалога -->
+  <!-- 3. ЭКРАН ДИАЛОГА / ГРУППЫ -->
   <div id="chat-screen" class="hidden">
     <div class="chat-header">
       <button id="back-btn" class="btn-back" aria-label="Назад">←</button>
@@ -655,30 +720,114 @@
         <div class="chat-peer-name" id="chat-peer-name">@user</div>
         <div class="chat-e2e-status" id="chat-key-fingerprint">🔒 Генерация ключей...</div>
       </div>
+      <select id="disappear-timer" class="timer-select" title="Таймер исчезающих сообщений">
+        <option value="0">⏱ Выкл</option>
+        <option value="10">⏱ 10с</option>
+        <option value="60">⏱ 1м</option>
+        <option value="3600">⏱ 1ч</option>
+      </select>
     </div>
 
-    <div class="messages-area" id="messages-area">
-      <div class="e2e-notice">
-        🔒 Сообщения шифруются на вашем устройстве ключом AES-256 до отправки. Нажмите на 🔒 в сообщении, чтобы увидеть шифротекст.
-      </div>
+    <div class="messages-area" id="messages-area"></div>
+
+    <!-- Всплывающая панель реакций и ответа -->
+    <div id="msg-action-popup" class="msg-action-popup hidden">
+      <button type="button" class="react-choice" data-react="👍">👍</button>
+      <button type="button" class="react-choice" data-react="❤️">❤️</button>
+      <button type="button" class="react-choice" data-react="😂">😂</button>
+      <button type="button" class="react-choice" data-react="🔥">🔥</button>
+      <button type="button" class="reply-choice" id="popup-reply-btn">↩️ Ответить</button>
+      <button type="button" class="react-choice" id="popup-close-btn" style="font-size:16px;">✕</button>
     </div>
 
-    <!-- Выпадающая панель смайликов -->
+    <!-- Полоска цитаты перед отправкой -->
+    <div id="reply-bar" class="reply-bar hidden">
+      <span id="reply-bar-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button type="button" id="cancel-reply-btn" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--text-main);">✕</button>
+    </div>
+
     <div class="emoji-picker hidden" id="emoji-picker"></div>
 
     <div class="chat-input-bar">
-      <button type="button" class="btn-emoji" id="emoji-toggle-btn" title="Смайлики">😊</button>
-      <input type="text" id="msg-input" class="msg-input" placeholder="Зашифрованное сообщение..." autocomplete="off" />
-      <button type="button" id="send-btn" class="btn-send" disabled>➤</button>
+      <button type="button" class="btn-icon" id="emoji-toggle-btn" title="Смайлики">😊</button>
+      <button type="button" class="btn-icon" id="photo-btn" title="Отправить фото">📎</button>
+      <input type="file" id="photo-input" accept="image/*" class="hidden" />
+      <input type="text" id="msg-input" class="msg-input" placeholder="Сообщение..." autocomplete="off" />
+      <button type="button" class="btn-icon" id="voice-btn" title="Голосовое сообщение">🎤</button>
+      <button type="button" class="btn-send" id="send-btn" disabled>➤</button>
     </div>
   </div>
 
+  <!-- 4. ЭКРАН СОЗДАНИЯ ГРУППЫ -->
+  <div id="group-create-screen" class="hidden">
+    <div class="chat-header">
+      <button id="group-back-btn" class="btn-back">←</button>
+      <div class="chat-header-info">
+        <div class="chat-peer-name">Новая группа</div>
+        <div class="chat-e2e-status">Общий ключ AES-256 для участников</div>
+      </div>
+    </div>
+    <div class="panel-content">
+      <input type="text" id="group-name-input" class="auth-input" placeholder="Название группы (например: Друзья)" maxlength="30" />
+      <div class="setting-title" style="margin-bottom:0;">Выбери участников:</div>
+      <div id="group-members-list" class="setting-card" style="padding:4px 10px;"></div>
+      <button type="button" id="create-group-submit" class="btn-primary">Создать группу</button>
+    </div>
+  </div>
+
+  <!-- 5. ЭКРАН НАСТРОЕК -->
+  <div id="settings-screen" class="hidden">
+    <div class="chat-header">
+      <button id="settings-back-btn" class="btn-back">←</button>
+      <div class="chat-header-info">
+        <div class="chat-peer-name">Настройки</div>
+        <div class="chat-e2e-status" id="settings-user-sub">@user</div>
+      </div>
+    </div>
+    <div class="panel-content">
+      <div class="setting-card">
+        <div class="setting-title">Аватарка профиля</div>
+        <div class="setting-row">
+          <div class="avatar" id="settings-avatar-preview" style="width:56px;height:56px;font-size:22px;">?</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+            <button type="button" id="upload-avatar-btn" class="btn-primary" style="padding:8px;font-size:13px;">Загрузить фото</button>
+            <button type="button" id="remove-avatar-btn" class="btn-primary btn-secondary" style="padding:8px;font-size:13px;margin-top:0;">Удалить фото</button>
+            <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-card">
+        <div class="setting-title">Оформление и масштаб текста</div>
+        <div class="setting-row" style="margin-bottom:12px;">
+          <span>Тёмная тема</span>
+          <input type="checkbox" id="dark-theme-toggle" style="width:20px;height:20px;accent-color:#008069;" />
+        </div>
+        <div style="font-size:13px;margin-bottom:6px;">Размер шрифта сообщений:</div>
+        <div class="font-scale-group">
+          <button type="button" class="scale-btn" data-size="13px">Мелкий</button>
+          <button type="button" class="scale-btn active" data-size="15px">Обычный</button>
+          <button type="button" class="scale-btn" data-size="18px">Крупный</button>
+        </div>
+      </div>
+
+      <div class="setting-card">
+        <div class="setting-title">Безопасность и данные</div>
+        <div class="input-group">
+          <input type="password" id="new-pass-input" class="auth-input" placeholder="Новый пароль (от 4 символов)" />
+        </div>
+        <button type="button" id="change-pass-btn" class="btn-primary" style="padding:9px;font-size:13px;">Сменить пароль</button>
+        <div id="settings-msg" class="success-msg hidden" style="margin-top:8px;"></div>
+        <button type="button" id="clear-chats-btn" class="btn-primary btn-danger" style="padding:9px;font-size:13px;margin-top:12px;">Очистить всю историю чатов</button>
+        <button type="button" id="purge-bots-btn" class="btn-primary btn-secondary" style="padding:9px;font-size:13px;">Удалить тестовых ботов (@alex и др.)</button>
+      </div>
+    </div>
+  </div>
   <script>
-    // ================= ВЕРСИЯ ПРИЛОЖЕНИЯ (МЕНЯЙ ПРИ ОБНОВЛЕНИИ НА GITHUB) =================
-    const APP_VERSION = "1.0.0";
+    const APP_VERSION = "2.0.0";
     document.getElementById("version-label").textContent = "v" + APP_VERSION;
 
-    // ================= КРИПТОГРАФИЧЕСКИЙ МОДУЛЬ (WEB CRYPTO API) =================
+    // ================= КРИПТОГРАФИЧЕСКИЙ МОДУЛЬ =================
     const CryptoE2E = {
       async hashPassword(password) {
         const enc = new TextEncoder().encode(password);
@@ -687,30 +836,26 @@
       },
 
       async generateKeyPair() {
-        const keyPair = await crypto.subtle.generateKey(
-          { name: "ECDH", namedCurve: "P-256" },
-          true,
-          ["deriveKey"]
-        );
-        const publicKeyJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
-        const privateKeyJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
-        return { publicKeyJwk, privateKeyJwk };
+        const keyPair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+        return {
+          publicKeyJwk: await crypto.subtle.exportKey("jwk", keyPair.publicKey),
+          privateKeyJwk: await crypto.subtle.exportKey("jwk", keyPair.privateKey)
+        };
+      },
+
+      async generateGroupKey() {
+        const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+        return await crypto.subtle.exportKey("jwk", key);
+      },
+
+      async importGroupKey(jwk) {
+        return await crypto.subtle.importKey("jwk", jwk, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
       },
 
       async deriveSharedSecret(myPrivateJwk, peerPublicJwk) {
-        const privateKey = await crypto.subtle.importKey(
-          "jwk", myPrivateJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]
-        );
-        const publicKey = await crypto.subtle.importKey(
-          "jwk", peerPublicJwk, { name: "ECDH", namedCurve: "P-256" }, false, []
-        );
-        return await crypto.subtle.deriveKey(
-          { name: "ECDH", public: publicKey },
-          privateKey,
-          { name: "AES-GCM", length: 256 },
-          true,
-          ["encrypt", "decrypt"]
-        );
+        const privateKey = await crypto.subtle.importKey("jwk", myPrivateJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+        const publicKey = await crypto.subtle.importKey("jwk", peerPublicJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+        return await crypto.subtle.deriveKey({ name: "ECDH", public: publicKey }, privateKey, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
       },
 
       async getKeyFingerprint(sharedAesKey) {
@@ -719,81 +864,100 @@
         return Array.from(new Uint8Array(hash)).slice(0, 4).map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(":");
       },
 
-      async encryptMessage(plainText, sharedAesKey) {
+      async encryptPayload(obj, aesKey) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const encoded = new TextEncoder().encode(plainText);
-        const cipherBuffer = await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv },
-          sharedAesKey,
-          encoded
-        );
+        const encoded = new TextEncoder().encode(JSON.stringify(obj));
+        const cipherBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, encoded);
         return {
-          iv: this.bufToBase64(iv),
-          cipher: this.bufToBase64(cipherBuffer)
+          iv: btoa(String.fromCharCode(...iv)),
+          cipher: btoa(String.fromCharCode(...new Uint8Array(cipherBuffer)))
         };
       },
 
-      async decryptMessage(encryptedObj, sharedAesKey) {
+      async decryptPayload(encrypted, aesKey) {
         try {
-          const iv = this.base64ToBuf(encryptedObj.iv);
-          const cipher = this.base64ToBuf(encryptedObj.cipher);
-          const decryptedBuffer = await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv },
-            sharedAesKey,
-            cipher
-          );
-          return new TextDecoder().decode(decryptedBuffer);
+          const iv = Uint8Array.from(atob(encrypted.iv), c => c.charCodeAt(0));
+          const cipher = Uint8Array.from(atob(encrypted.cipher), c => c.charCodeAt(0));
+          const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, cipher);
+          return JSON.parse(new TextDecoder().decode(decrypted));
         } catch (e) {
-          return "[Ошибка расшифровки: неверный ключ]";
+          return { type: "text", text: "⚠️ Ошибка расшифровки" };
         }
-      },
-
-      bufToBase64(buf) {
-        return btoa(String.fromCharCode(...new Uint8Array(buf)));
-      },
-
-      base64ToBuf(b64) {
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
       }
     };
 
-    // ================= ЛОГИКА ПРИЛОЖЕНИЯ =================
-    const EMOJIS = [
-      "😀","😂","🥰","😎","🤔","😭","😡","👍",
-      "👎","❤️","🔥","🎉","🙏","🤝","👀","✨",
-      "💯","🚀","🥳","😴","🤯","🥶","🫡","🫶"
-    ];
-
-    let users = JSON.parse(localStorage.getItem("e2e_users")) || {};
-    let messages = JSON.parse(localStorage.getItem("e2e_messages")) || [];
+    // ================= ХРАНИЛИЩЕ И СОСТОЯНИЕ =================
+    let users = JSON.parse(localStorage.getItem("e2e_users") || "{}");
+    let groups = JSON.parse(localStorage.getItem("e2e_groups") || "{}");
+    let messages = JSON.parse(localStorage.getItem("e2e_messages") || "[]");
     let currentUser = localStorage.getItem("e2e_current_user") || null;
-    let activePeer = null;
+
+    let activeChat = null; // { type: 'dm' | 'group', id: string }
     let activeSharedKey = null;
+    let replyContext = null;
+    let selectedMsgId = null;
     let authMode = "login";
 
-    async function initDemoUsers() {
-      const demoNames = ["alex", "maria", "support"];
-      let changed = false;
-      for (const name of demoNames) {
-        if (!users[name]) {
-          const passHash = await CryptoE2E.hashPassword("1234");
-          const keys = await CryptoE2E.generateKeyPair();
-          users[name] = { passHash, ...keys };
-          changed = true;
-        }
-      }
-      if (changed) {
-        localStorage.setItem("e2e_users", JSON.stringify(users));
-      }
-    }
+    const EMOJIS = ["😀","😂","🥰","😎","🤔","😭","😡","👍","👎","❤️","🔥","🎉","🙏","🤝","👀","✅"];
 
     const authScreen = document.getElementById("auth-screen");
     const mainScreen = document.getElementById("main-screen");
     const chatScreen = document.getElementById("chat-screen");
+    const settingsScreen = document.getElementById("settings-screen");
+    const groupCreateScreen = document.getElementById("group-create-screen");
 
+    // ================= НАВИГАЦИЯ КНОПКОЙ «НАЗАД» НА ТЕЛЕФОНЕ =================
+    function navigateToScreen(screenName, pushHistory = true) {
+      [authScreen, mainScreen, chatScreen, settingsScreen, groupCreateScreen].forEach(s => s.classList.add("hidden"));
+      if (screenName === "auth") authScreen.classList.remove("hidden");
+      if (screenName === "main") mainScreen.classList.remove("hidden");
+      if (screenName === "chat") chatScreen.classList.remove("hidden");
+      if (screenName === "settings") settingsScreen.classList.remove("hidden");
+      if (screenName === "group-create") groupCreateScreen.classList.remove("hidden");
+
+      if (pushHistory && screenName !== "main" && screenName !== "auth") {
+        history.pushState({ screen: screenName }, "", "#" + screenName);
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (currentUser && !mainScreen.classList.contains("hidden") === false) {
+        activeChat = null;
+        activeSharedKey = null;
+        openMainScreen(false);
+      }
+    });
+
+    // ================= ПРИМЕНЕНИЕ ТЕМЫ И МАСШТАБА =================
+    function applyPreferences() {
+      const dark = localStorage.getItem("e2e_dark") === "1";
+      document.body.classList.toggle("dark-theme", dark);
+      document.getElementById("dark-theme-toggle").checked = dark;
+
+      const fontSize = localStorage.getItem("e2e_font_size") || "15px";
+      document.documentElement.style.setProperty("--msg-font-size", fontSize);
+      document.querySelectorAll(".scale-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.size === fontSize);
+      });
+    }
+
+    function renderAvatarEl(el, nick, isGroup = false) {
+      el.innerHTML = "";
+      if (isGroup) {
+        el.textContent = "👥";
+        return;
+      }
+      const userObj = users[nick];
+      if (userObj && userObj.avatar) {
+        const img = document.createElement("img");
+        img.src = userObj.avatar;
+        el.appendChild(img);
+      } else {
+        el.textContent = (nick || "?")[0];
+      }
+    }
+
+    // ================= АВТОРИЗАЦИЯ =================
     const modeLoginBtn = document.getElementById("mode-login-btn");
     const modeRegBtn = document.getElementById("mode-reg-btn");
     const confirmPassGroup = document.getElementById("confirm-pass-group");
@@ -802,35 +966,28 @@
     const nickInput = document.getElementById("nick-input");
     const passInput = document.getElementById("pass-input");
     const confirmPassInput = document.getElementById("confirm-pass-input");
-    const togglePassBtn = document.getElementById("toggle-pass");
     const authError = document.getElementById("auth-error");
 
     function setAuthMode(mode) {
       authMode = mode;
       authError.classList.add("hidden");
-      if (mode === "login") {
-        modeLoginBtn.classList.add("active");
-        modeRegBtn.classList.remove("active");
-        confirmPassGroup.classList.add("hidden");
-        authHintText.textContent = "Введи свой ник и пароль для входа в аккаунт.";
-        loginBtn.textContent = "Войти";
-      } else {
-        modeRegBtn.classList.add("active");
-        modeLoginBtn.classList.remove("active");
-        confirmPassGroup.classList.remove("hidden");
-        authHintText.textContent = "При регистрации создаётся уникальная пара криптоключей ECDH P-256.";
-        loginBtn.textContent = "Зарегистрироваться";
-      }
+      modeLoginBtn.classList.toggle("active", mode === "login");
+      modeRegBtn.classList.toggle("active", mode === "register");
+      confirmPassGroup.classList.toggle("hidden", mode === "login");
+      authHintText.textContent = mode === "login"
+        ? "Введи свой ник и пароль для входа в аккаунт."
+        : "При регистрации создаётся уникальная пара криптоключей ECDH P-256.";
+      loginBtn.textContent = mode === "login" ? "Войти" : "Зарегистрироваться";
     }
 
     modeLoginBtn.addEventListener("click", () => setAuthMode("login"));
     modeRegBtn.addEventListener("click", () => setAuthMode("register"));
 
-    togglePassBtn.addEventListener("click", () => {
+    document.getElementById("toggle-pass").addEventListener("click", (e) => {
       const isPass = passInput.type === "password";
       passInput.type = isPass ? "text" : "password";
       confirmPassInput.type = isPass ? "text" : "password";
-      togglePassBtn.textContent = isPass ? "Скрыть" : "Показать";
+      e.target.textContent = isPass ? "Скрыть" : "Показать";
     });
 
     loginBtn.addEventListener("click", async () => {
@@ -839,68 +996,53 @@
       const confirmPass = confirmPassInput.value.trim();
 
       if (!/^[a-z0-9_]{3,20}$/.test(nick)) {
-        showAuthError("Ник должен содержать от 3 до 20 символов (латиница, цифры, _).");
+        authError.textContent = "Ник: от 3 до 20 символов (латиница, цифры, _).";
+        authError.classList.remove("hidden");
         return;
       }
       if (pass.length < 4) {
-        showAuthError("Пароль должен быть не короче 4 символов.");
+        authError.textContent = "Пароль должен быть не короче 4 символов.";
+        authError.classList.remove("hidden");
         return;
       }
 
-      loginBtn.disabled = true;
       const passHash = await CryptoE2E.hashPassword(pass);
-
       if (authMode === "register") {
         if (users[nick]) {
-          showAuthError("Этот ник уже занят. Выбери другой или перейди во «Вход».");
-          loginBtn.disabled = false;
+          authError.textContent = "Этот ник уже занят.";
+          authError.classList.remove("hidden");
           return;
         }
         if (pass !== confirmPass) {
-          showAuthError("Пароли не совпадают.");
-          loginBtn.disabled = false;
+          authError.textContent = "Пароли не совпадают.";
+          authError.classList.remove("hidden");
           return;
         }
         const keys = await CryptoE2E.generateKeyPair();
-        users[nick] = { passHash, ...keys };
+        users[nick] = { passHash, ...keys, avatar: null };
         localStorage.setItem("e2e_users", JSON.stringify(users));
       } else {
         if (!users[nick] || users[nick].passHash !== passHash) {
-          showAuthError("Неверный ник или пароль.");
-          loginBtn.disabled = false;
+          authError.textContent = "Неверный ник или пароль.";
+          authError.classList.remove("hidden");
           return;
         }
       }
 
-      loginBtn.disabled = false;
       currentUser = nick;
       localStorage.setItem("e2e_current_user", currentUser);
-      nickInput.value = "";
-      passInput.value = "";
-      confirmPassInput.value = "";
-      authError.classList.add("hidden");
-      openMainScreen();
+      nickInput.value = ""; passInput.value = ""; confirmPassInput.value = "";
+      history.replaceState({ screen: "main" }, "", "#main");
+      openMainScreen(false);
     });
 
-    function showAuthError(text) {
-      authError.textContent = text;
-      authError.classList.remove("hidden");
-    }
-
-    function logoutToAuth(mode = "login") {
+    document.getElementById("logout-btn").addEventListener("click", () => {
       currentUser = null;
-      activePeer = null;
-      activeSharedKey = null;
       localStorage.removeItem("e2e_current_user");
-      setAuthMode(mode);
-      mainScreen.classList.add("hidden");
-      chatScreen.classList.add("hidden");
-      authScreen.classList.remove("hidden");
-    }
-
-    document.getElementById("logout-btn").addEventListener("click", () => logoutToAuth("login"));
-    document.getElementById("switch-auth-btn").addEventListener("click", () => logoutToAuth("register"));
-
+      setAuthMode("login");
+      navigateToScreen("auth", false);
+    });
+    // ================= ГЛАВНЫЙ ЭКРАН: ЧАТЫ, ГРУППЫ И ЛЮДИ =================
     const tabChats = document.getElementById("tab-chats");
     const tabPeople = document.getElementById("tab-people");
     const chatsList = document.getElementById("chats-list");
@@ -908,11 +1050,20 @@
     const peopleSearchBox = document.getElementById("people-search-box");
     const peopleSearch = document.getElementById("people-search");
 
-    async function openMainScreen() {
-      authScreen.classList.add("hidden");
-      chatScreen.classList.add("hidden");
-      mainScreen.classList.remove("hidden");
-      document.getElementById("current-user-label").textContent = "@" + currentUser + " • Ключи активны";
+    function purgeExpiredMessages() {
+      const now = Date.now();
+      const before = messages.length;
+      messages = messages.filter(m => !m.expiresAt || m.expiresAt > now);
+      if (messages.length !== before) {
+        localStorage.setItem("e2e_messages", JSON.stringify(messages));
+      }
+    }
+
+    async function openMainScreen(pushHistory = true) {
+      purgeExpiredMessages();
+      navigateToScreen("main", pushHistory);
+      document.getElementById("current-user-label").textContent = "@" + currentUser + " • E2E активен";
+      renderAvatarEl(document.getElementById("my-header-avatar"), currentUser);
       await renderChats();
       renderPeople();
     }
@@ -938,79 +1089,154 @@
     peopleSearch.addEventListener("input", renderPeople);
 
     function renderPeople() {
-      const query = peopleSearch.value.trim().toLowerCase().replace("@", "");
+      const q = peopleSearch.value.trim().toLowerCase();
       peopleList.innerHTML = "";
-      const peers = Object.keys(users).filter(u => u !== currentUser && u.includes(query));
+      const peers = Object.keys(users).filter(u => u !== currentUser && u.includes(q));
 
       if (peers.length === 0) {
-        peopleList.innerHTML = `<div class="empty-state">Пользователи не найдены</div>`;
+        peopleList.innerHTML = `<div class="empty-state">Пользователей пока нет.<br>Зарегистрируйте второй аккаунт для теста или пригласите друзей.</div>`;
         return;
       }
 
       peers.forEach(peer => {
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `
-          <div class="avatar">${peer[0]}</div>
+        const item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML = `
+          <div class="avatar"></div>
           <div class="item-info">
-            <div class="item-name">@${peer}</div>
-            <div class="item-sub">🔒 Обмен ключами ECDH P-256</div>
+            <div class="item-top"><span class="item-name">@${peer}</span></div>
+            <div class="item-sub">🔒 Нажмите, чтобы начать E2E-чат</div>
           </div>
         `;
-        div.addEventListener("click", () => openChat(peer));
-        peopleList.appendChild(div);
+        renderAvatarEl(item.querySelector(".avatar"), peer);
+        item.addEventListener("click", () => openChat("dm", peer));
+        peopleList.appendChild(item);
       });
     }
 
     async function renderChats() {
+      purgeExpiredMessages();
       chatsList.innerHTML = "";
-      const myMsgs = messages.filter(m => m.from === currentUser || m.to === currentUser);
-      const chatPeers = [...new Set(myMsgs.map(m => m.from === currentUser ? m.to : m.from))];
+      const items = [];
 
-      if (chatPeers.length === 0) {
-        chatsList.innerHTML = `<div class="empty-state">У вас пока нет активных чатов.<br>Перейдите во вкладку «Люди», чтобы написать кому-нибудь.</div>`;
+      // Группы, в которых состоит пользователь
+      Object.values(groups).forEach(g => {
+        if (g.members.includes(currentUser)) {
+          const gMsgs = messages.filter(m => m.chatType === "group" && m.to === g.id);
+          const last = gMsgs[gMsgs.length - 1];
+          items.push({
+            type: "group",
+            id: g.id,
+            title: g.name,
+            sub: last ? `🔒 Зашифровано (${g.members.length} уч.)` : `Группа • ${g.members.length} участников`,
+            time: last ? last.time : "",
+            ts: last ? last.ts : g.createdAt
+          });
+        }
+      });
+
+      // Личные переписки
+      const dmPeers = new Set();
+      messages.forEach(m => {
+        if (m.chatType !== "group") {
+          if (m.from === currentUser) dmPeers.add(m.to);
+          if (m.to === currentUser) dmPeers.add(m.from);
+        }
+      });
+
+      dmPeers.forEach(peer => {
+        if (!users[peer]) return;
+        const dMsgs = messages.filter(m => m.chatType !== "group" && ((m.from === currentUser && m.to === peer) || (m.from === peer && m.to === currentUser)));
+        const last = dMsgs[dMsgs.length - 1];
+        items.push({
+          type: "dm",
+          id: peer,
+          title: "@" + peer,
+          sub: last ? "🔒 Зашифрованное сообщение" : "Нет сообщений",
+          time: last ? last.time : "",
+          ts: last ? last.ts : 0
+        });
+      });
+
+      items.sort((a, b) => b.ts - a.ts);
+
+      if (items.length === 0) {
+        chatsList.innerHTML = `<div class="empty-state">У вас пока нет активных чатов.<br>Перейдите во вкладку «Люди» или нажмите «👥+» сверху для создания группы.</div>`;
         return;
       }
 
-      for (const peer of chatPeers) {
-        if (!users[peer]) continue;
-        const dialog = myMsgs.filter(m => m.from === peer || m.to === peer);
-        const lastMsg = dialog[dialog.length - 1];
-
-        const sharedKey = await CryptoE2E.deriveSharedSecret(
-          users[currentUser].privateKeyJwk,
-          users[peer].publicKeyJwk
-        );
-        const decryptedPreview = await CryptoE2E.decryptMessage(lastMsg.encrypted, sharedKey);
-
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `
-          <div class="avatar">${peer[0]}</div>
+      items.forEach(chat => {
+        const el = document.createElement("div");
+        el.className = "list-item";
+        el.innerHTML = `
+          <div class="avatar"></div>
           <div class="item-info">
             <div class="item-top">
-              <div class="item-name">@${peer}</div>
-              <div class="item-time">${lastMsg.time}</div>
+              <span class="item-name">${escapeHtml(chat.title)}</span>
+              <span class="item-time">${chat.time}</span>
             </div>
-            <div class="item-sub">🔒 ${lastMsg.from === currentUser ? "Вы: " : ""}${escapeHtml(decryptedPreview)}</div>
+            <div class="item-sub">${escapeHtml(chat.sub)}</div>
           </div>
         `;
-        div.addEventListener("click", () => openChat(peer));
-        chatsList.appendChild(div);
-      }
+        renderAvatarEl(el.querySelector(".avatar"), chat.id, chat.type === "group");
+        el.addEventListener("click", () => openChat(chat.type, chat.id));
+        chatsList.appendChild(el);
+      });
     }
 
+    // ================= СОЗДАНИЕ ГРУППЫ =================
+    document.getElementById("open-group-btn").addEventListener("click", () => {
+      navigateToScreen("group-create", true);
+      document.getElementById("group-name-input").value = "";
+      const list = document.getElementById("group-members-list");
+      list.innerHTML = "";
+      const peers = Object.keys(users).filter(u => u !== currentUser);
+
+      if (peers.length === 0) {
+        list.innerHTML = `<div style="padding:10px;font-size:13px;color:var(--text-sub);">Нет других зарегистрированных пользователей для добавления.</div>`;
+        return;
+      }
+
+      peers.forEach(p => {
+        const row = document.createElement("label");
+        row.className = "member-check-item";
+        row.innerHTML = `<input type="checkbox" value="${p}" style="width:18px;height:18px;accent-color:#008069;" /> <span>@${p}</span>`;
+        list.appendChild(row);
+      });
+    });
+
+    document.getElementById("group-back-btn").addEventListener("click", () => history.back());
+
+    document.getElementById("create-group-submit").addEventListener("click", async () => {
+      const name = document.getElementById("group-name-input").value.trim();
+      if (!name) { alert("Введите название группы"); return; }
+
+      const checked = Array.from(document.querySelectorAll("#group-members-list input:checked")).map(i => i.value);
+      const groupId = "grp_" + Date.now();
+      const keyJwk = await CryptoE2E.generateGroupKey();
+
+      groups[groupId] = {
+        id: groupId,
+        name,
+        members: [currentUser, ...checked],
+        keyJwk,
+        createdAt: Date.now()
+      };
+      localStorage.setItem("e2e_groups", JSON.stringify(groups));
+      openChat("group", groupId);
+    });
+
+    // ================= ОТКРЫТИЕ ЧАТА И ОТПРАВКА (ТЕКСТ, ФОТО, ГОЛОС) =================
     const messagesArea = document.getElementById("messages-area");
     const msgInput = document.getElementById("msg-input");
     const sendBtn = document.getElementById("send-btn");
     const emojiPicker = document.getElementById("emoji-picker");
-    const emojiToggleBtn = document.getElementById("emoji-toggle-btn");
+    const actionPopup = document.getElementById("msg-action-popup");
+    const replyBar = document.getElementById("reply-bar");
 
     EMOJIS.forEach(emoji => {
       const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "emoji-btn";
-      btn.textContent = emoji;
+      btn.type = "button"; btn.className = "emoji-btn"; btn.textContent = emoji;
       btn.addEventListener("click", () => {
         msgInput.value += emoji;
         msgInput.focus();
@@ -1019,151 +1245,46 @@
       emojiPicker.appendChild(btn);
     });
 
-    emojiToggleBtn.addEventListener("click", () => {
-      emojiPicker.classList.toggle("hidden");
-    });
+    document.getElementById("emoji-toggle-btn").addEventListener("click", () => emojiPicker.classList.toggle("hidden"));
+    document.getElementById("back-btn").addEventListener("click", () => history.back());
 
-    async function openChat(peer) {
-      activePeer = peer;
-      mainScreen.classList.add("hidden");
-      chatScreen.classList.remove("hidden");
+    async function openChat(type, id) {
+      activeChat = { type, id };
+      replyContext = null;
+      replyBar.classList.add("hidden");
+      actionPopup.classList.add("hidden");
       emojiPicker.classList.add("hidden");
-      document.getElementById("chat-peer-name").textContent = "@" + peer;
-      document.getElementById("chat-peer-avatar").textContent = peer[0];
+      navigateToScreen("chat", true);
 
-      activeSharedKey = await CryptoE2E.deriveSharedSecret(
-        users[currentUser].privateKeyJwk,
-        users[peer].publicKeyJwk
-      );
-      const fingerprint = await CryptoE2E.getKeyFingerprint(activeSharedKey);
-      document.getElementById("chat-key-fingerprint").textContent = `🔒 AES-256 • Ключ: ${fingerprint}`;
+      if (type === "group") {
+        const g = groups[id];
+        document.getElementById("chat-peer-name").textContent = g.name;
+        renderAvatarEl(document.getElementById("chat-peer-avatar"), id, true);
+        activeSharedKey = await CryptoE2E.importGroupKey(g.keyJwk);
+      } else {
+        document.getElementById("chat-peer-name").textContent = "@" + id;
+        renderAvatarEl(document.getElementById("chat-peer-avatar"), id, false);
+        activeSharedKey = await CryptoE2E.deriveSharedSecret(users[currentUser].privateKeyJwk, users[id].publicKeyJwk);
+      }
 
+      const fp = await CryptoE2E.getKeyFingerprint(activeSharedKey);
+      document.getElementById("chat-key-fingerprint").textContent = `🔒 AES-256 • Ключ: ${fp}`;
       await renderMessages();
     }
 
-    document.getElementById("back-btn").addEventListener("click", () => {
-      activePeer = null;
-      activeSharedKey = null;
-      openMainScreen();
-    });
+    msgInput.addEventListener("input", () => { sendBtn.disabled = msgInput.value.trim().length === 0; });
+    msgInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !sendBtn.disabled) sendTextMessage(); });
+    sendBtn.addEventListener("click", sendTextMessage);
 
-    msgInput.addEventListener("input", () => {
-      sendBtn.disabled = msgInput.value.trim().length === 0;
-    });
-
-    msgInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !sendBtn.disabled) {
-        sendMessage();
-      }
-    });
-
-    sendBtn.addEventListener("click", sendMessage);
-
-    async function sendMessage() {
-      const text = msgInput.value.trim();
-      if (!text || !activePeer || !activeSharedKey) return;
-
-      const now = new Date();
-      const time = now.toTimeString().slice(0, 5);
-
-      const encryptedPayload = await CryptoE2E.encryptMessage(text, activeSharedKey);
+    async function pushEncryptedMessage(payloadObj) {
+      if (!activeChat || !activeSharedKey) return;
+      const ttl = parseInt(document.getElementById("disappear-timer").value, 10);
+      const encrypted = await CryptoE2E.encryptPayload(payloadObj, activeSharedKey);
 
       messages.push({
+        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        chatType: activeChat.type,
         from: currentUser,
-        to: activePeer,
-        encrypted: encryptedPayload,
-        time: time
-      });
-
-      localStorage.setItem("e2e_messages", JSON.stringify(messages));
-      msgInput.value = "";
-      sendBtn.disabled = true;
-      emojiPicker.classList.add("hidden");
-      await renderMessages();
-    }
-
-    async function renderMessages() {
-      messagesArea.innerHTML = `
-        <div class="e2e-notice">
-          🔒 Сообщения шифруются на вашем устройстве ключом AES-256 до отправки. Нажмите на 🔒 в сообщении, чтобы увидеть сырой шифротекст.
-        </div>
-      `;
-
-      const dialog = messages.filter(
-        m => (m.from === currentUser && m.to === activePeer) ||
-             (m.from === activePeer && m.to === currentUser)
-      );
-
-      for (const m of dialog) {
-        const isOut = m.from === currentUser;
-        const decryptedText = await CryptoE2E.decryptMessage(m.encrypted, activeSharedKey);
-
-        const bubble = document.createElement("div");
-        bubble.className = `msg-bubble ${isOut ? "msg-out" : "msg-in"}`;
-        bubble.innerHTML = `
-          <div>${escapeHtml(decryptedText)}</div>
-          <div class="msg-cipher-preview hidden">AES-GCM: ${m.encrypted.cipher}</div>
-          <div class="msg-meta">
-            <button type="button" class="btn-inspect-cipher" title="Показать/скрыть шифротекст">🔒</button>
-            <span>${m.time} ${isOut ? "✓✓" : ""}</span>
-          </div>
-        `;
-
-        const inspectBtn = bubble.querySelector(".btn-inspect-cipher");
-        const cipherBox = bubble.querySelector(".msg-cipher-preview");
-        inspectBtn.addEventListener("click", () => {
-          cipherBox.classList.toggle("hidden");
-        });
-
-        messagesArea.appendChild(bubble);
-      }
-
-      messagesArea.scrollTop = messagesArea.scrollHeight;
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    // ================= АВТООБНОВЛЕНИЕ ПРИЛОЖЕНИЯ БЕЗ ОЧИСТКИ КЭША =================
-    async function checkForAppUpdate() {
-      try {
-        if (window.location.protocol === "file:") return;
-        const response = await fetch(window.location.pathname + "?nocache=" + Date.now(), {
-          cache: "no-store"
-        });
-        if (!response.ok) return;
-
-        const htmlText = await response.text();
-        const match = htmlText.match(/const APP_VERSION = ["']([^"']+)["']/);
-
-        if (match && match[1] && match[1] !== APP_VERSION) {
-          document.getElementById("update-banner").classList.remove("hidden");
-          setTimeout(() => {
-            window.location.reload();
-          }, 1200);
-        }
-      } catch (err) {
-        // Игнорируем сетевые ошибки при отсутствии интернета
-      }
-    }
-
-    setInterval(checkForAppUpdate, 25000);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        checkForAppUpdate();
-      }
-    });
-
-    // Запуск приложения
-    (async function boot() {
-      await initDemoUsers();
-      if (currentUser && users[currentUser]) {
-        await openMainScreen();
-      }
-    })();
-  </script>
-</body>
-</html>
+        to: activeChat.id,
+        encrypted,
+        time: new Date().toTimeString().slice(0, 5),
