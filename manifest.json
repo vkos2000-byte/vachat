@@ -1,0 +1,16 @@
+{
+  "name": "Мой Мессенджер",
+  "short_name": "Мессенджер",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#efeae2",
+  "theme_color": "#008069",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/134/134914.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

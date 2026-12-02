@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мой Мессенджер</title>
+  <meta name="theme-color" content="#008069" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #efeae2; color: #111b21; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .hidden { display: none !important; }
+    
+    /* Экран входа */
+    #auth-screen {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; background: #fff;
+    }
+    #auth-screen h2 { color: #008069; font-size: 26px; margin-bottom: 10px; }
+    #auth-screen p { color: #667781; font-size: 14px; margin-bottom: 24px; }
+    .input-group { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
+    input[type="text"] {
+      width: 100%; padding: 14px 16px; border: 1.5px solid #d1d7db; border-radius: 10px; font-size: 16px; outline: none; transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: #008069; }
+    .error-msg { color: #e53935; font-size: 13px; min-height: 18px; }
+    button.primary-btn {
+      background: #008069; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    button.primary-btn:active { background: #006d59; }
+
+    /* Шапка основного экрана */
+    header {
+      background: #008069; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.15); z-index: 10;
+    }
+    header h1 { font-size: 20px; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .user-badge { font-size: 13px; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 12px; }
+    .logout-btn { background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; opacity: 0.9; }
+
+    /* Вкладки */
+    .tabs {
+      display: flex; background: #008069; color: rgba(255,255,255,0.75);
+    }
+    .tab {
+      flex: 1; text-align: center; padding: 12px; font-weight: 600; font-size: 14px; text-transform: uppercase; cursor: pointer; border-bottom: 3px solid transparent;
+    }
+    .tab.active { color: #fff; border-bottom-color: #fff; }
+
+    /* Списки */
+    .list-container { flex: 1; overflow-y: auto; background: #fff; }
+    .list-item {
+      display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f0f2f5; cursor: pointer; gap: 14px;
+    }
+    .list-item:active { background: #f5f6f6; }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 50%; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0;
+    }
+    .item-info { flex: 1; overflow: hidden; }
+    .item-title { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+    .item-sub { font-size: 13px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty-state { text-align: center; color: #667781; padding: 40px 20px; font-size: 14px; }
+
+    /* Окно чата */
+    #chat-screen {
+      position: fixed; inset: 0; background: #efeae2; display: flex; flex-direction: column; z-index: 20;
+    }
+    .chat-header {
+      background: #008069; color: #fff; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .back-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+    .chat-title { font-size: 18px; font-weight: 600; }
+    .messages-area {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg {
+      max-width: 78%; padding: 8px 12px; border-radius: 10px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    }
+    .msg.sent { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 2px; }
+    .msg.received { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+    .msg-time { display: block; font-size: 10px; color: #667781; text-align: right; margin-top: 4px; }
+    .chat-input-bar {
+      padding: 8px 10px; background: #f0f2f5; display: flex; gap: 8px; align-items: center;
+    }
+    .chat-input-bar input {
+      flex: 1; border: none; border-radius: 22px; padding: 11px 16px; font-size: 15px; background: #fff; outline: none;
+    }
+    .send-btn {
+      width: 44px; height: 44px; border-radius: 50%; background: #008069; color: #fff; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Экран регистрации / входа -->
+  <div id="auth-screen">
+    <h2>Мой Мессенджер</h2>
+    <p>Регистрация без телефона — просто придумай ник</p>
+    <div class="input-group">
+      <input type="text" id="nick-input" placeholder="@твой_ник" maxlength="20" autocomplete="off" />
+      <div id="auth-error" class="error-msg"></div>
+      <button id="login-btn" class="primary-btn">Войти</button>
+    </div>
+  </div>
+
+  <!-- Основной экран -->
+  <div id="main-screen" class="hidden" style="display: flex; flex-direction: column; height: 100dvh;">
+    <header>
+      <h1>Мессенджер</h1>
+      <div class="header-actions">
+        <span id="current-user-badge" class="user-badge"></span>
+        <button id="logout-btn" class="logout-btn">Выйти</button>
+      </div>
+    </header>
+    <div class="tabs">
+      <div class="tab active" data-tab="chats">Чаты</div>
+      <div class="tab" data-tab="people">Люди</div>
+    </div>
+    <div id="chats-list" class="list-container"></div>
+    <div id="people-list" class="list-container hidden"></div>
+  </div>
+
+  <!-- Экран переписки -->
+  <div id="chat-screen" class="hidden">
+    <div class="chat-header">
+      <button id="back-btn" class="back-btn">←</button>
+      <div id="chat-partner-name" class="chat-title">Чат</div>
+    </div>
+    <div id="messages-area" class="messages-area"></div>
+    <form id="message-form" class="chat-input-bar">
+      <input type="text" id="message-input" placeholder="Сообщение..." autocomplete="off" />
+      <button type="submit" class="send-btn">➤</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, get, push, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_DATABASE_URL = "https://vachat-8fd59-default-rtdb.firebaseio.com";
+
+    const app = initializeApp({ databaseURL: FIREBASE_DATABASE_URL });
+    const db = getDatabase(app);
+
+    let currentUser = localStorage.getItem("vachat_user") || "";
+    let activePartner = null;
+    let activeChatRef = null;
+    let allUsers = {};
+
+    const authScreen = document.getElementById("auth-screen");
+    const mainScreen = document.getElementById("main-screen");
+    const chatScreen = document.getElementById("chat-screen");
+    const nickInput = document.getElementById("nick-input");
+    const authError = document.getElementById("auth-error");
+    const loginBtn = document.getElementById("login-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const currentUserBadge = document.getElementById("current-user-badge");
+    const chatsList = document.getElementById("chats-list");
+    const peopleList = document.getElementById("people-list");
+    const tabs = document.querySelectorAll(".tab");
+    const backBtn = document.getElementById("back-btn");
+    const chatPartnerName = document.getElementById("chat-partner-name");
+    const messagesArea = document.getElementById("messages-area");
+    const messageForm = document.getElementById("message-form");
+    const messageInput = document.getElementById("message-input");
+
+    function normalizeNick(raw) {
+      let clean = raw.trim().toLowerCase().replace(/[^a-z0-9_а-яё]/gi, "");
+      if (!clean) return "";
+      return "@" + clean;
+    }
+
+    function getChatId(userA, userB) {
+      return [userA, userB].sort().join("__").replace(/[@.]/g, "_");
+    }
+
+    async function handleLogin() {
+      authError.textContent = "";
+      const nick = normalizeNick(nickInput.value);
+      if (nick.length < 3) {
+        authError.textContent = "Минимум 2 символа для ника!";
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Проверка...";
+
+      try {
+        const userKey = nick.replace("@", "");
+        const userRef = ref(db, "users/" + userKey);
+        const snapshot = await get(userRef);
+
+        if (snapshot.exists()) {
+          authError.textContent = "Этот @ник уже занят, придумай другой!";
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Войти";
+          return;
+        }
+
+        await set(userRef, {
+          nick: nick,
+          createdAt: Date.now()
+        });
+
+        currentUser = nick;
+        localStorage.setItem("vachat_user", currentUser);
+        startApp();
+      } catch (err) {
+        authError.textContent = "Ошибка сети или доступа к базе.";
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Войти";
+      }
+    }
+
+    loginBtn.addEventListener("click", handleLogin);
+    nickInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("vachat_user");
+      currentUser = "";
+      if (activeChatRef) off(activeChatRef);
+      mainScreen.classList.add("hidden");
+      chatScreen.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+    });
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        if (target === "chats") {
+          chatsList.classList.remove("hidden");
+          peopleList.classList.add("hidden");
+        } else {
+          peopleList.classList.remove("hidden");
+          chatsList.classList.add("hidden");
+        }
+      });
+    });
+
+    function renderUsersAndChats() {
+      const others = Object.values(allUsers).filter(u => u.nick !== currentUser);
+
+      // Вкладка Люди
+      peopleList.innerHTML = "";
+      if (others.length === 0) {
+        peopleList.innerHTML = '<div class="empty-state">Пока больше никого нет. Открой приложение на втором телефоне и создай второй ник!</div>';
+      } else {
+        others.forEach(u => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          const letter = u.nick.replace("@", "")[0]?.toUpperCase() || "?";
+          item.innerHTML = `
+            <div class="avatar">${letter}</div>
+            <div class="item-info">
+              <div class="item-title">${u.nick}</div>
+              <div class="item-sub">Нажмите, чтобы написать</div>
+            </div>
+          `;
+          item.addEventListener("click", () => openChat(u.nick));
+          peopleList.appendChild(item);
+        });
+      }
+
+      // Вкладка Чаты (показываем активные переписки)
+      onValue(ref(db, "userChats/" + currentUser.replace("@", "")), (snap) => {
+        chatsList.innerHTML = "";
+        const data = snap.val();
+        if (!data) {
+          chatsList.innerHTML = '<div class="empty-state">Нет активных чатов. Перейди во вкладку «Люди» и выбери собеседника.</div>';
+          return;
+        }
+        const entries = Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        entries.forEach(chat => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          const letter = chat.partner.replace("@", "")[0]?.toUpperCase() || "?";
+          item.innerHTML = `
+            <div class="avatar">${letter}</div>
+            <div class="item-info">
+              <div class="item-title">${chat.partner}</div>
+              <div class="item-sub">${chat.lastMessage || ""}</div>
+            </div>
+          `;
+          item.addEventListener("click", () => openChat(chat.partner));
+          chatsList.appendChild(item);
+        });
+      });
+    }
+
+    function openChat(partnerNick) {
+      activePartner = partnerNick;
+      chatPartnerName.textContent = partnerNick;
+      messagesArea.innerHTML = "";
+      chatScreen.classList.remove("hidden");
+
+      if (activeChatRef) off(activeChatRef);
+
+      const chatId = getChatId(currentUser, partnerNick);
+      activeChatRef = ref(db, "messages/" + chatId);
+
+      onValue(activeChatRef, (snapshot) => {
+        messagesArea.innerHTML = "";
+        const msgs = snapshot.val();
+        if (!msgs) return;
+
+        Object.values(msgs).forEach(m => {
+          const div = document.createElement("div");
+          const isMine = m.sender === currentUser;
+          div.className = "msg " + (isMine ? "sent" : "received");
+          const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+          div.innerHTML = `<span></span><span class="msg-time">${timeStr}</span>`;
+          div.querySelector("span").textContent = m.text;
+          messagesArea.appendChild(div);
+        });
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+      });
+    }
+
+    backBtn.addEventListener("click", () => {
+      if (activeChatRef) off(activeChatRef);
+      activePartner = null;
+      chatScreen.classList.add("hidden");
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !activePartner) return;
+
+      messageInput.value = "";
+      const chatId = getChatId(currentUser, activePartner);
+      const now = Date.now();
+
+      await push(ref(db, "messages/" + chatId), {
+        sender: currentUser,
+        text: text,
+        timestamp: now
+      });
+
+      const myKey = currentUser.replace("@", "");
+      const partnerKey = activePartner.replace("@", "");
+
+      await set(ref(db, `userChats/${myKey}/${partnerKey}`), {
+        partner: activePartner,
+        lastMessage: "Вы: " + text,
+        timestamp: now
+      });
+
+      await set(ref(db, `userChats/${partnerKey}/${myKey}`), {
+        partner: currentUser,
+        lastMessage: text,
+        timestamp: now
+      });
+    });
+
+    function startApp() {
+      authScreen.classList.add("hidden");
+      mainScreen.classList.remove("hidden");
+      currentUserBadge.textContent = currentUser;
+
+      onValue(ref(db, "users"), (snapshot) => {
+        allUsers = snapshot.val() || {};
+        renderUsersAndChats();
+      });
+    }
+
+    if (currentUser) {
+      startApp();
+    }
+  </script>
+</body>
+</html>
