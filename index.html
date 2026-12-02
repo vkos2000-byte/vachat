@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#008069" />
   <title>Мой Мессенджер</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/134/134914.png" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
+
     body {
       background-color: #efeae2;
       color: #111b21;
@@ -22,80 +23,129 @@
       flex-direction: column;
       overflow: hidden;
     }
+
     .hidden {
       display: none !important;
     }
-    /* Auth Screen */
+
+    /* Экран входа / регистрации */
     #auth-screen {
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
+      align-items: center;
       padding: 24px;
-      text-align: center;
-      background: #efeae2;
+      background: linear-gradient(180deg, #008069 0%, #008069 32%, #efeae2 32%, #efeae2 100%);
     }
+
     .auth-card {
       background: #ffffff;
-      padding: 28px 22px;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
+      border-radius: 16px;
+      padding: 28px 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      text-align: center;
     }
-    .auth-logo {
-      width: 64px;
-      height: 64px;
-      margin-bottom: 12px;
-    }
+
     .auth-card h2 {
       color: #008069;
+      font-size: 24px;
       margin-bottom: 8px;
-      font-size: 22px;
     }
+
     .auth-subtitle {
-      color: #54656f;
+      color: #667781;
       font-size: 14px;
       margin-bottom: 18px;
+      line-height: 1.4;
     }
-    .input-group {
-      display: flex;
+
+    .e2e-badge {
+      display: inline-flex;
       align-items: center;
+      gap: 6px;
+      background: #e7fce3;
+      color: #008069;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #008069;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 13px 14px;
       border: 1.5px solid #d1d7db;
       border-radius: 10px;
-      padding: 0 12px;
-      background: #f0f2f5;
-      margin-bottom: 10px;
-    }
-    .input-group:focus-within {
-      border-color: #008069;
-      background: #ffffff;
-    }
-    .input-group span {
-      color: #54656f;
-      font-weight: 600;
       font-size: 16px;
-      margin-right: 4px;
-    }
-    .input-group input {
-      border: none;
-      background: transparent;
-      padding: 12px 4px;
-      font-size: 16px;
-      width: 100%;
       outline: none;
-      color: #111b21;
+      transition: border-color 0.2s;
+      background: #fff;
     }
-    #auth-error {
-      color: #d93025;
+
+    .auth-input.with-prefix {
+      padding-left: 32px;
+    }
+
+    .auth-input:focus {
+      border-color: #008069;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #667781;
       font-size: 13px;
-      min-height: 18px;
-      margin-bottom: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
     }
+
+    .auth-hint {
+      font-size: 12px;
+      color: #667781;
+      margin-bottom: 14px;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .error-msg {
+      color: #d93025;
+      background: #fce8e6;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      font-weight: 500;
+      text-align: left;
+    }
+
     .btn-primary {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       background-color: #008069;
       color: #ffffff;
       border: none;
@@ -103,96 +153,108 @@
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-    }
-    .btn-primary:active {
-      background-color: #006d59;
-    }
-    .btn-primary:disabled {
-      background-color: #8696a0;
-    }
-    .e2e-badge {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #008069;
-      background: #e7fce3;
-      padding: 6px 10px;
-      border-radius: 8px;
-      display: inline-block;
+      transition: background 0.2s;
     }
 
-    /* Main Screen */
+    .btn-primary:active {
+      background-color: #006a57;
+    }
+
+    .btn-primary:disabled {
+      background-color: #8696a0;
+      cursor: not-allowed;
+    }
+
+    /* Основной экран (Чаты / Люди) */
     #main-screen {
       flex: 1;
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 100dvh;
       background: #ffffff;
     }
+
     .header {
       background-color: #008069;
       color: #ffffff;
       padding: 14px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      z-index: 10;
     }
+
     .header-title {
       font-size: 19px;
       font-weight: 600;
     }
+
     .header-user {
       font-size: 12px;
       opacity: 0.9;
+      margin-top: 2px;
     }
+
     .btn-logout {
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
       border: none;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 8px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
+
     .tabs {
       display: flex;
       background-color: #008069;
+      color: rgba(255, 255, 255, 0.75);
     }
+
     .tab {
       flex: 1;
       text-align: center;
-      padding: 10px 0;
-      color: rgba(255, 255, 255, 0.75);
-      font-weight: 600;
+      padding: 12px 0;
       font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
       cursor: pointer;
       border-bottom: 3px solid transparent;
-      text-transform: uppercase;
+      transition: all 0.2s;
     }
+
     .tab.active {
       color: #ffffff;
       border-bottom-color: #ffffff;
     }
+
     .list-container {
       flex: 1;
       overflow-y: auto;
       background: #ffffff;
     }
-    .list-item {
+
+    .user-item {
       display: flex;
       align-items: center;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid #f0f2f5;
       cursor: pointer;
+      transition: background 0.15s;
     }
-    .list-item:active {
+
+    .user-item:active {
       background-color: #f5f6f6;
     }
+
     .avatar {
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      background-color: #00a884;
+      background: #00a884;
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -201,39 +263,55 @@
       font-size: 18px;
       margin-right: 14px;
       flex-shrink: 0;
+      text-transform: uppercase;
     }
-    .item-info {
+
+    .user-info {
       flex: 1;
       min-width: 0;
     }
-    .item-name {
-      font-weight: 600;
+
+    .user-name {
       font-size: 16px;
+      font-weight: 600;
       color: #111b21;
       margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .item-sub {
+
+    .chat-time {
+      font-size: 11px;
+      color: #667781;
+      font-weight: 400;
+    }
+
+    .last-msg {
       font-size: 13px;
       color: #667781;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
+      padding: 48px 24px;
       color: #667781;
-      font-size: 14px;
+      font-size: 15px;
+      line-height: 1.5;
     }
 
-    /* Chat Screen */
+    /* Экран переписки */
     #chat-screen {
       flex: 1;
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 100dvh;
       background-color: #efeae2;
     }
+
     .chat-header {
       background-color: #008069;
       color: #ffffff;
@@ -242,26 +320,37 @@
       align-items: center;
       gap: 10px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      z-index: 10;
     }
+
     .btn-back {
       background: none;
       border: none;
       color: #ffffff;
-      font-size: 22px;
-      cursor: pointer;
+      font-size: 24px;
       padding: 4px 8px;
+      cursor: pointer;
+      line-height: 1;
     }
+
     .chat-header-info {
       flex: 1;
+      min-width: 0;
     }
+
     .chat-peer-name {
       font-size: 17px;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
     .chat-e2e-status {
       font-size: 11px;
-      opacity: 0.85;
+      color: #d9fdd3;
     }
+
     .messages-area {
       flex: 1;
       overflow-y: auto;
@@ -270,44 +359,53 @@
       flex-direction: column;
       gap: 8px;
     }
+
     .e2e-notice {
       align-self: center;
       background: #ffeecd;
       color: #54656f;
       font-size: 12px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 10px;
       text-align: center;
       max-width: 90%;
       margin-bottom: 6px;
       box-shadow: 0 1px 1px rgba(0,0,0,0.06);
     }
+
     .msg-bubble {
       max-width: 78%;
       padding: 8px 12px;
       border-radius: 12px;
       font-size: 15px;
-      line-height: 1.35;
+      line-height: 1.4;
       word-wrap: break-word;
-      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
       position: relative;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
     }
-    .msg-in {
-      align-self: flex-start;
-      background-color: #ffffff;
-      border-top-left-radius: 2px;
-    }
+
     .msg-out {
       align-self: flex-end;
       background-color: #d9fdd3;
       border-top-right-radius: 2px;
     }
-    .msg-time {
+
+    .msg-in {
+      align-self: flex-start;
+      background-color: #ffffff;
+      border-top-left-radius: 2px;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
       font-size: 11px;
       color: #667781;
-      text-align: right;
-      margin-top: 3px;
     }
+
     .chat-input-bar {
       display: flex;
       align-items: center;
@@ -315,15 +413,17 @@
       background-color: #f0f2f5;
       gap: 8px;
     }
-    .chat-input-bar input {
+
+    .msg-input {
       flex: 1;
+      padding: 11px 15px;
       border: none;
-      background: #ffffff;
-      padding: 11px 16px;
-      border-radius: 24px;
+      border-radius: 22px;
       font-size: 15px;
       outline: none;
+      background: #ffffff;
     }
+
     .btn-send {
       width: 44px;
       height: 44px;
@@ -332,31 +432,42 @@
       color: #ffffff;
       border: none;
       font-size: 18px;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
+
     .btn-send:active {
-      background-color: #006d59;
+      background-color: #006a57;
     }
   </style>
 </head>
 <body>
 
-  <!-- Экран входа -->
+  <!-- Экран авторизации / регистрации -->
   <div id="auth-screen">
     <div class="auth-card">
-      <img class="auth-logo" src="https://cdn-icons-png.flaticon.com/512/134/134914.png" alt="Logo" />
       <h2>Мой Мессенджер</h2>
-      <p class="auth-subtitle">Регистрация без телефона — просто придумай ник</p>
-      <div class="input-group">
-        <span>@</span>
-        <input type="text" id="nick-input" placeholder="твой_ник" maxlength="20" autocomplete="off" />
-      </div>
-      <div id="auth-error"></div>
-      <button class="btn-primary" id="login-btn">Войти</button>
+      <p class="auth-subtitle">Вход и регистрация без телефона — придумай ник и пароль</p>
       <div class="e2e-badge">🔒 Сквозное шифрование AES-256</div>
+
+      <div class="input-group">
+        <span class="input-prefix">@</span>
+        <input type="text" id="nick-input" class="auth-input with-prefix" placeholder="Твой ник (латиница/цифры)" maxlength="20" autocomplete="username" />
+      </div>
+
+      <div class="input-group">
+        <input type="password" id="pass-input" class="auth-input" placeholder="Придумай или введи пароль" maxlength="40" autocomplete="current-password" />
+        <button type="button" id="toggle-pass" class="password-toggle">Показать</button>
+      </div>
+
+      <p class="auth-hint">Если ник новый — он зарегистрируется с этим паролем. Если твой — введи свой пароль для входа.</p>
+
+      <div id="auth-error" class="error-msg hidden"></div>
+
+      <button id="login-btn" class="btn-primary">Войти</button>
     </div>
   </div>
 
@@ -367,30 +478,35 @@
         <div class="header-title">Мессенджер</div>
         <div class="header-user" id="current-user-label">@user</div>
       </div>
-      <button class="btn-logout" id="logout-btn">Выйти</button>
+      <button id="logout-btn" class="btn-logout">Выйти</button>
     </div>
+
     <div class="tabs">
-      <div class="tab active" data-tab="chats">Чаты</div>
-      <div class="tab" data-tab="people">Люди</div>
+      <div class="tab active" id="tab-chats">Чаты</div>
+      <div class="tab" id="tab-people">Люди</div>
     </div>
-    <div class="list-container" id="chats-list"></div>
-    <div class="list-container hidden" id="people-list"></div>
+
+    <div id="chats-list" class="list-container"></div>
+    <div id="people-list" class="list-container hidden"></div>
   </div>
 
-  <!-- Экран переписки -->
+  <!-- Экран диалога -->
   <div id="chat-screen" class="hidden">
     <div class="chat-header">
-      <button class="btn-back" id="back-btn">←</button>
+      <button id="back-btn" class="btn-back">←</button>
+      <div class="avatar" id="chat-peer-avatar" style="width:38px;height:38px;font-size:15px;">?</div>
       <div class="chat-header-info">
-        <div class="chat-peer-name" id="chat-peer-title">Чат</div>
-        <div class="chat-e2e-status">🔒 Зашифровано (E2EE)</div>
+        <div class="chat-peer-name" id="chat-peer-name">Чат</div>
+        <div class="chat-e2e-status">🔒 Сообщения защищены сквозным шифрованием</div>
       </div>
     </div>
-    <div class="messages-area" id="messages-area"></div>
-    <div class="chat-input-bar">
-      <input type="text" id="msg-input" placeholder="Сообщение..." autocomplete="off" />
-      <button class="btn-send" id="send-btn">➤</button>
-    </div>
+
+    <div id="messages-area" class="messages-area"></div>
+
+    <form id="msg-form" class="chat-input-bar">
+      <input type="text" id="msg-input" class="msg-input" placeholder="Сообщение..." autocomplete="off" />
+      <button type="submit" class="btn-send">➤</button>
+    </form>
   </div>
 
   <script type="module">
@@ -399,36 +515,68 @@
 
     const FIREBASE_DATABASE_URL = "https://vachat-8fd59-default-rtdb.firebaseio.com";
 
-    const app = initializeApp({ databaseURL: FIREBASE_DATABASE_URL });
+    const app = initializeApp({
+      databaseURL: FIREBASE_DATABASE_URL
+    });
     const db = getDatabase(app);
 
-    // Элементы интерфейса
+    // UI элементы
     const authScreen = document.getElementById("auth-screen");
     const mainScreen = document.getElementById("main-screen");
     const chatScreen = document.getElementById("chat-screen");
+
     const nickInput = document.getElementById("nick-input");
+    const passInput = document.getElementById("pass-input");
+    const togglePassBtn = document.getElementById("toggle-pass");
     const authError = document.getElementById("auth-error");
     const loginBtn = document.getElementById("login-btn");
-    const logoutBtn = document.getElementById("logout-btn");
+
     const currentUserLabel = document.getElementById("current-user-label");
+    const logoutBtn = document.getElementById("logout-btn");
+    const tabChats = document.getElementById("tab-chats");
+    const tabPeople = document.getElementById("tab-people");
     const chatsList = document.getElementById("chats-list");
     const peopleList = document.getElementById("people-list");
-    const tabs = document.querySelectorAll(".tab");
+
     const backBtn = document.getElementById("back-btn");
-    const chatPeerTitle = document.getElementById("chat-peer-title");
+    const chatPeerAvatar = document.getElementById("chat-peer-avatar");
+    const chatPeerName = document.getElementById("chat-peer-name");
     const messagesArea = document.getElementById("messages-area");
+    const msgForm = document.getElementById("msg-form");
     const msgInput = document.getElementById("msg-input");
-    const sendBtn = document.getElementById("send-btn");
 
-    let currentUser = localStorage.getItem("vachat_user") || "";
-    let activePeer = null;
+    // Состояние приложения
+    let currentUser = null;
+    let myPrivateKey = null;
+    let myPublicKeyJwk = null;
+    let allUsers = {};
+    let currentPeer = null;
     let activeChatRef = null;
-    let allUsersCache = {};
-    const sharedKeysCache = {};
+    let sharedKeysCache = {};
 
-    // --- Криптография Web Crypto API (ECDH P-256 + AES-GCM 256) ---
-    function bufToBase64(buffer) {
-      const bytes = new Uint8Array(buffer);
+    // Показать / скрыть пароль
+    togglePassBtn.addEventListener("click", () => {
+      if (passInput.type === "password") {
+        passInput.type = "text";
+        togglePassBtn.textContent = "Скрыть";
+      } else {
+        passInput.type = "password";
+        togglePassBtn.textContent = "Показать";
+      }
+    });
+
+    function showError(text) {
+      authError.textContent = text;
+      authError.classList.remove("hidden");
+    }
+
+    function hideError() {
+      authError.classList.add("hidden");
+    }
+
+    // Утилиты Base64 <-> ArrayBuffer
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
       let binary = "";
       for (let i = 0; i < bytes.byteLength; i++) {
         binary += String.fromCharCode(bytes[i]);
@@ -436,8 +584,8 @@
       return btoa(binary);
     }
 
-    function base64ToBuf(base64) {
-      const binary = atob(base64);
+    function b64ToBuf(b64) {
+      const binary = atob(b64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) {
         bytes[i] = binary.charCodeAt(i);
@@ -445,252 +593,431 @@
       return bytes.buffer;
     }
 
-    async function ensureUserKeyPair(nick) {
-      const privKeyStorageName = `vachat_priv_${nick}`;
-      const pubKeyStorageName = `vachat_pub_${nick}`;
-      let savedPriv = localStorage.getItem(privKeyStorageName);
-      let savedPub = localStorage.getItem(pubKeyStorageName);
+    // Хэширование пароля (SHA-256 с солью)
+    async function hashPassword(nick, password) {
+      const enc = new TextEncoder();
+      const data = enc.encode(`vachat_auth_v2:${nick}:${password}`);
+      const hashBuf = await crypto.subtle.digest("SHA-256", data);
+      return bufToB64(hashBuf);
+    }
 
-      if (savedPriv && savedPub) {
-        return JSON.parse(savedPub);
-      }
+    // Получение ключа AES из пароля для шифрования резервной копии приватного ключа
+    async function deriveBackupKey(nick, password, saltB64) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(`${nick}:${password}`),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: new Uint8Array(b64ToBuf(saltB64)),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
 
+    // Шифрование приватного ключа паролем пользователя для облачного бэкапа
+    async function encryptPrivateKeyWithPassword(privateJwk, nick, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const saltB64 = bufToB64(salt.buffer);
+      const backupKey = await deriveBackupKey(nick, password, saltB64);
+
+      const enc = new TextEncoder();
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        backupKey,
+        enc.encode(JSON.stringify(privateJwk))
+      );
+
+      return {
+        salt: saltB64,
+        iv: bufToB64(iv.buffer),
+        data: bufToB64(cipherBuf)
+      };
+    }
+
+    // Расшифровка приватного ключа при входе с нового устройства или после выхода
+    async function decryptPrivateKeyWithPassword(backupObj, nick, password) {
+      const backupKey = await deriveBackupKey(nick, password, backupObj.salt);
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: new Uint8Array(b64ToBuf(backupObj.iv)) },
+        backupKey,
+        b64ToBuf(backupObj.data)
+      );
+      const dec = new TextDecoder();
+      return JSON.parse(dec.decode(plainBuf));
+    }
+
+    // Генерация ECDH P-256 пары ключей для переписки
+    async function generateIdentityKeys() {
       const keyPair = await crypto.subtle.generateKey(
         { name: "ECDH", namedCurve: "P-256" },
         true,
         ["deriveKey"]
       );
-
-      const privJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
-      const pubJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
-
-      localStorage.setItem(privKeyStorageName, JSON.stringify(privJwk));
-      localStorage.setItem(pubKeyStorageName, JSON.stringify(pubJwk));
-      return pubJwk;
+      const publicJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
+      const privateJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
+      return { privateKey: keyPair.privateKey, publicJwk, privateJwk };
     }
 
-    async function getSharedSecretKey(peerNick) {
-      if (sharedKeysCache[peerNick]) {
-        return sharedKeysCache[peerNick];
-      }
-
-      const privJwkStr = localStorage.getItem(`vachat_priv_${currentUser}`);
-      if (!privJwkStr) return null;
-
-      let peerPubJwk = allUsersCache[peerNick]?.pubKey;
-      if (!peerPubJwk) {
-        const snap = await get(ref(db, `users/${peerNick}/pubKey`));
-        if (snap.exists()) {
-          peerPubJwk = snap.val();
-        }
-      }
-      if (!peerPubJwk) return null;
-
-      const privateKey = await crypto.subtle.importKey(
+    async function importPrivateKey(privateJwk) {
+      return crypto.subtle.importKey(
         "jwk",
-        JSON.parse(privJwkStr),
+        privateJwk,
         { name: "ECDH", namedCurve: "P-256" },
-        false,
+        true,
         ["deriveKey"]
       );
-
-      const publicKey = await crypto.subtle.importKey(
-        "jwk",
-        peerPubJwk,
-        { name: "ECDH", namedCurve: "P-256" },
-        false,
-        []
-      );
-
-      const aesKey = await crypto.subtle.deriveKey(
-        { name: "ECDH", public: publicKey },
-        privateKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-      );
-
-      sharedKeysCache[peerNick] = aesKey;
-      return aesKey;
     }
 
-    async function encryptMessage(peerNick, plainText) {
-      const aesKey = await getSharedSecretKey(peerNick);
-      if (!aesKey) {
-        return { cipher: plainText, encrypted: false };
+    // Вычисление общего AES-GCM ключа с собеседником
+    async function getSharedAesKey(peerNick) {
+      if (sharedKeysCache[peerNick]) return sharedKeysCache[peerNick];
+      const peerData = allUsers[peerNick];
+      if (!peerData || !peerData.publicKey || !myPrivateKey) return null;
+
+      try {
+        const peerPubKey = await crypto.subtle.importKey(
+          "jwk",
+          peerData.publicKey,
+          { name: "ECDH", namedCurve: "P-256" },
+          false,
+          []
+        );
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: "ECDH", public: peerPubKey },
+          myPrivateKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+        sharedKeysCache[peerNick] = aesKey;
+        return aesKey;
+      } catch (e) {
+        console.error("Ошибка вычисления общего ключа:", e);
+        return null;
       }
+    }
+
+    async function encryptMessageText(plainText, peerNick) {
+      const aesKey = await getSharedAesKey(peerNick);
+      if (!aesKey) throw new Error("Ключ собеседника недоступен");
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(plainText);
-      const ciphertext = await crypto.subtle.encrypt(
+      const enc = new TextEncoder();
+      const cipherBuf = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv },
         aesKey,
-        encoded
+        enc.encode(plainText)
       );
       return {
-        cipher: bufToBase64(ciphertext),
-        iv: bufToBase64(iv),
-        encrypted: true
+        cipher: bufToB64(cipherBuf),
+        iv: bufToB64(iv.buffer)
       };
     }
 
-    async function decryptMessage(peerNick, msgObj) {
-      if (!msgObj.encrypted || !msgObj.iv) {
-        return msgObj.text || msgObj.cipher || "";
+    async function decryptMessageText(msgObj, peerNick) {
+      if (!msgObj.cipher || !msgObj.iv) {
+        return msgObj.text || "[Незашифрованное сообщение]";
       }
+      const aesKey = await getSharedAesKey(peerNick);
+      if (!aesKey) return "🔒 [Ожидание ключа собеседника...]";
       try {
-        const aesKey = await getSharedSecretKey(peerNick);
-        if (!aesKey) return "🔒 [Не удалось получить ключ]";
-        const decrypted = await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv: new Uint8Array(base64ToBuf(msgObj.iv)) },
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: new Uint8Array(b64ToBuf(msgObj.iv)) },
           aesKey,
-          base64ToBuf(msgObj.cipher)
+          b64ToBuf(msgObj.cipher)
         );
-        return new TextDecoder().decode(decrypted);
+        return new TextDecoder().decode(plainBuf);
       } catch (e) {
-        return "🔒 [Зашифровано для другого устройства]";
+        return "🔒 [Не удалось расшифровать сообщение]";
       }
     }
 
-    // --- Авторизация ---
-    function normalizeNick(raw) {
-      return raw.trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9_а-яё]/gi, "");
-    }
+    // Вход / Регистрация по нику и паролю
+    async function handleLogin() {
+      hideError();
+      const rawNick = nickInput.value.trim().toLowerCase().replace(/^@+/, "");
+      const password = passInput.value;
 
-    loginBtn.addEventListener("click", async () => {
-      const nick = normalizeNick(nickInput.value);
-      authError.textContent = "";
-
-      if (nick.length < 2) {
-        authError.textContent = "Ник должен содержать минимум 2 символа";
+      if (!rawNick) {
+        showError("Придумай или введи свой @ник!");
+        return;
+      }
+      if (!/^[a-z0-9_]{3,20}$/.test(rawNick)) {
+        showError("Ник должен быть от 3 до 20 символов (латинские буквы, цифры или _)");
+        return;
+      }
+      if (!password || password.length < 4) {
+        showError("Пароль должен содержать минимум 4 символа!");
         return;
       }
 
       loginBtn.disabled = true;
-      loginBtn.textContent = "Вход...";
+      loginBtn.textContent = "Проверка...";
 
       try {
-        const userRef = ref(db, `users/${nick}`);
+        const userRef = ref(db, `users/${rawNick}`);
         const snapshot = await get(userRef);
-        const hasLocalKey = Boolean(localStorage.getItem(`vachat_priv_${nick}`));
+        const passHash = await hashPassword(rawNick, password);
 
-        if (snapshot.exists() && !hasLocalKey) {
-          authError.textContent = "Этот @ник уже занят, придумай другой!";
-          loginBtn.disabled = false;
-          loginBtn.textContent = "Войти";
-          return;
-        }
+        if (snapshot.exists()) {
+          // Пользователь уже существует — проверяем пароль
+          const userData = snapshot.val();
 
-        const pubKey = await ensureUserKeyPair(nick);
-        if (!snapshot.exists()) {
+          if (!userData.passHash) {
+            showError("Этот @ник уже занят (создан без пароля), придумай другой!");
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Войти";
+            return;
+          }
+
+          if (userData.passHash !== passHash) {
+            showError("Неверный пароль для @" + rawNick + "! Если это чужой ник — придумай другой.");
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Войти";
+            return;
+          }
+
+          // Пароль верный — восстанавливаем ключи шифрования
+          let privateJwk = null;
+          if (userData.encryptedPrivateKey) {
+            privateJwk = await decryptPrivateKeyWithPassword(userData.encryptedPrivateKey, rawNick, password);
+          } else {
+            const localSaved = localStorage.getItem(`vachat_priv_${rawNick}`);
+            if (localSaved) privateJwk = JSON.parse(localSaved);
+          }
+
+          if (!privateJwk) {
+            const generated = await generateIdentityKeys();
+            privateJwk = generated.privateJwk;
+            const backup = await encryptPrivateKeyWithPassword(privateJwk, rawNick, password);
+            await set(userRef, {
+              ...userData,
+              publicKey: generated.publicJwk,
+              encryptedPrivateKey: backup
+            });
+          }
+
+          myPrivateKey = await importPrivateKey(privateJwk);
+          myPublicKeyJwk = userData.publicKey;
+          localStorage.setItem(`vachat_session`, JSON.stringify({
+            nick: rawNick,
+            privateJwk,
+            publicJwk: myPublicKeyJwk
+          }));
+        } else {
+          // Новый пользователь — регистрируем с паролем и ключами E2EE
+          const generated = await generateIdentityKeys();
+          const backup = await encryptPrivateKeyWithPassword(generated.privateJwk, rawNick, password);
+
           await set(userRef, {
-            nick,
-            pubKey,
+            nick: rawNick,
+            passHash: passHash,
+            publicKey: generated.publicJwk,
+            encryptedPrivateKey: backup,
             createdAt: Date.now()
           });
+
+          myPrivateKey = generated.privateKey;
+          myPublicKeyJwk = generated.publicJwk;
+          localStorage.setItem(`vachat_session`, JSON.stringify({
+            nick: rawNick,
+            privateJwk: generated.privateJwk,
+            publicJwk: generated.publicJwk
+          }));
         }
 
-        currentUser = nick;
-        localStorage.setItem("vachat_user", nick);
-        initMainApp();
+        currentUser = rawNick;
+        enterApp();
       } catch (err) {
-        authError.textContent = "Ошибка соединения с базой данных";
+        console.error(err);
+        showError("Ошибка подключения к базе данных. Проверь интернет.");
       } finally {
         loginBtn.disabled = false;
         loginBtn.textContent = "Войти";
       }
+    }
+
+    loginBtn.addEventListener("click", handleLogin);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+    nickInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") passInput.focus();
     });
 
-    nickInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") loginBtn.click();
-    });
+    // Автоматический вход при перезапуске приложения, если сессия сохранена
+    async function restoreSession() {
+      const saved = localStorage.getItem("vachat_session");
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.nick && parsed.privateJwk) {
+          currentUser = parsed.nick;
+          myPrivateKey = await importPrivateKey(parsed.privateJwk);
+          myPublicKeyJwk = parsed.publicJwk;
+          enterApp();
+        }
+      } catch (e) {
+        localStorage.removeItem("vachat_session");
+      }
+    }
+
+    function enterApp() {
+      authScreen.classList.add("hidden");
+      chatScreen.classList.add("hidden");
+      mainScreen.classList.remove("hidden");
+      currentUserLabel.textContent = `@${currentUser}`;
+      subscribeToUsers();
+    }
 
     logoutBtn.addEventListener("click", () => {
-      localStorage.removeItem("vachat_user");
-      currentUser = "";
-      if (activeChatRef) off(activeChatRef);
+      if (activeChatRef) {
+        off(activeChatRef);
+        activeChatRef = null;
+      }
+      localStorage.removeItem("vachat_session");
+      currentUser = null;
+      myPrivateKey = null;
+      sharedKeysCache = {};
+      passInput.value = "";
+      hideError();
       mainScreen.classList.add("hidden");
       chatScreen.classList.add("hidden");
       authScreen.classList.remove("hidden");
-      nickInput.value = "";
     });
 
-    // --- Вкладки ---
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        tabs.forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        const target = tab.dataset.tab;
-        if (target === "chats") {
-          chatsList.classList.remove("hidden");
-          peopleList.classList.add("hidden");
-        } else {
-          peopleList.classList.remove("hidden");
-          chatsList.classList.add("hidden");
-        }
-      });
+    // Переключение вкладок Чаты / Люди
+    tabChats.addEventListener("click", () => {
+      tabChats.classList.add("active");
+      tabPeople.classList.remove("active");
+      chatsList.classList.remove("hidden");
+      peopleList.classList.add("hidden");
+    });
+
+    tabPeople.addEventListener("click", () => {
+      tabPeople.classList.add("active");
+      tabChats.classList.remove("active");
+      peopleList.classList.remove("hidden");
+      chatsList.classList.add("hidden");
     });
 
     function getChatId(userA, userB) {
       return [userA, userB].sort().join("__");
     }
 
-    function renderUsersAndChats() {
-      const nicks = Object.keys(allUsersCache).filter((n) => n !== currentUser);
+    // Подписка на список пользователей и чатов
+    function subscribeToUsers() {
+      const usersRef = ref(db, "users");
+      onValue(usersRef, (snapshot) => {
+        allUsers = snapshot.val() || {};
+        sharedKeysCache = {};
+        renderPeopleList();
+        renderChatsList();
+      });
+    }
 
-      // Список "Люди"
+    function renderPeopleList() {
       peopleList.innerHTML = "";
-      if (nicks.length === 0) {
-        peopleList.innerHTML = `<div class="empty-state">Пока нет других пользователей.<br>Открой приложение на втором телефоне и создай второй @ник!</div>`;
-      } else {
-        nicks.forEach((nick) => {
-          const item = document.createElement("div");
-          item.className = "list-item";
-          item.innerHTML = `
-            <div class="avatar">${nick[0].toUpperCase()}</div>
-            <div class="item-info">
-              <div class="item-name">@${nick}</div>
-              <div class="item-sub">🔒 Нажмите, чтобы начать защищённый чат</div>
-            </div>
-          `;
-          item.addEventListener("click", () => openChat(nick));
-          peopleList.appendChild(item);
-        });
+      const peers = Object.keys(allUsers).filter((u) => u !== currentUser);
+
+      if (peers.length === 0) {
+        peopleList.innerHTML = `<div class="empty-state">Пока никого нет.<br>Пригласи друга зарегистрироваться в приложении!</div>`;
+        return;
       }
 
-      // Список "Чаты"
+      peers.forEach((nick) => {
+        const item = document.createElement("div");
+        item.className = "user-item";
+        item.innerHTML = `
+          <div class="avatar">${nick.slice(0, 2)}</div>
+          <div class="user-info">
+            <div class="user-name">@${nick}</div>
+            <div class="last-msg">Нажми, чтобы написать зашифрованное сообщение</div>
+          </div>
+        `;
+        item.addEventListener("click", () => openChat(nick));
+        peopleList.appendChild(item);
+      });
+    }
+
+    function renderChatsList() {
+      const peers = Object.keys(allUsers).filter((u) => u !== currentUser);
+      if (peers.length === 0) {
+        chatsList.innerHTML = `<div class="empty-state">У тебя пока нет активных чатов.<br>Открой вкладку <b>«Люди»</b> и выбери собеседника.</div>`;
+        return;
+      }
+
       chatsList.innerHTML = "";
-      if (nicks.length === 0) {
-        chatsList.innerHTML = `<div class="empty-state">У вас пока нет активных чатов.<br>Перейдите во вкладку «Люди», чтобы выбрать собеседника.</div>`;
-      } else {
-        nicks.forEach((nick) => {
+      let hasAnyChat = false;
+
+      peers.forEach((peer) => {
+        const chatId = getChatId(currentUser, peer);
+        const chatRef = ref(db, `chats/${chatId}`);
+        get(chatRef).then(async (snap) => {
+          if (!snap.exists()) return;
+          hasAnyChat = true;
+          const msgs = Object.values(snap.val());
+          const last = msgs[msgs.length - 1];
+          const previewText = await decryptMessageText(last, peer);
+          const timeStr = last.timestamp
+            ? new Date(last.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "";
+
+          const existing = document.getElementById(`chat-row-${peer}`);
+          if (existing) existing.remove();
+
           const item = document.createElement("div");
-          item.className = "list-item";
+          item.id = `chat-row-${peer}`;
+          item.className = "user-item";
           item.innerHTML = `
-            <div class="avatar">${nick[0].toUpperCase()}</div>
-            <div class="item-info">
-              <div class="item-name">@${nick}</div>
-              <div class="item-sub">🔒 Сквозное шифрование активно</div>
+            <div class="avatar">${peer.slice(0, 2)}</div>
+            <div class="user-info">
+              <div class="user-name">
+                <span>@${peer}</span>
+                <span class="chat-time">${timeStr}</span>
+              </div>
+              <div class="last-msg">${last.sender === currentUser ? "Вы: " : ""}${escapeHtml(previewText)}</div>
             </div>
           `;
-          item.addEventListener("click", () => openChat(nick));
+          item.addEventListener("click", () => openChat(peer));
           chatsList.appendChild(item);
         });
-      }
+      });
+
+      setTimeout(() => {
+        if (!hasAnyChat && chatsList.children.length === 0) {
+          chatsList.innerHTML = `<div class="empty-state">У тебя пока нет переписок.<br>Перейди во вкладку <b>«Люди»</b>, чтобы начать чат.</div>`;
+        }
+      }, 600);
     }
 
-    // --- Окно переписки ---
-    function formatTime(ts) {
-      if (!ts) return "";
-      const d = new Date(ts);
-      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
+    // Открытие окна переписки
     function openChat(peerNick) {
-      activePeer = peerNick;
-      chatPeerTitle.textContent = `@${peerNick}`;
+      currentPeer = peerNick;
       mainScreen.classList.add("hidden");
       chatScreen.classList.remove("hidden");
-      messagesArea.innerHTML = `<div class="e2e-notice">🔒 Сообщения в этом чате защищены сквозным шифрованием. Никто вне этого чата, включая администратора базы, не может их прочитать.</div>`;
+
+      chatPeerAvatar.textContent = peerNick.slice(0, 2);
+      chatPeerName.textContent = `@${peerNick}`;
+      messagesArea.innerHTML = `<div class="e2e-notice">🔒 Сообщения в этом чате защищены сквозным шифрованием. Никто, кроме вас и @${peerNick}, не может их прочитать.</div>`;
 
       if (activeChatRef) {
         off(activeChatRef);
@@ -700,30 +1027,33 @@
       activeChatRef = ref(db, `chats/${chatId}`);
 
       onValue(activeChatRef, async (snapshot) => {
-        messagesArea.innerHTML = `<div class="e2e-notice">🔒 Сообщения в этом чате защищены сквозным шифрованием. Никто вне этого чата, включая администратора базы, не может их прочитать.</div>`;
-        if (!snapshot.exists()) return;
-
         const data = snapshot.val();
-        const entries = Object.values(data).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        messagesArea.innerHTML = `<div class="e2e-notice">🔒 Сообщения в этом чате защищены сквозным шифрованием. Никто, кроме вас и @${peerNick}, не может их прочитать.</div>`;
 
+        if (!data) return;
+
+        const entries = Object.values(data).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
         for (const msg of entries) {
-          const plainText = await decryptMessage(peerNick, msg);
+          const text = await decryptMessageText(msg, peerNick);
+          const isOut = msg.sender === currentUser;
+          const timeStr = msg.timestamp
+            ? new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "";
+
           const bubble = document.createElement("div");
-          bubble.className = `msg-bubble ${msg.from === currentUser ? "msg-out" : "msg-in"}`;
+          bubble.className = `msg-bubble ${isOut ? "msg-out" : "msg-in"}`;
           bubble.innerHTML = `
-            <div>${escapeHtml(plainText)}</div>
-            <div class="msg-time">${formatTime(msg.ts)}</div>
+            <div>${escapeHtml(text)}</div>
+            <div class="msg-meta">
+              <span>${timeStr}</span>
+              ${isOut ? "<span>✓✓</span>" : ""}
+            </div>
           `;
           messagesArea.appendChild(bubble);
         }
+
         messagesArea.scrollTop = messagesArea.scrollHeight;
       });
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
     }
 
     backBtn.addEventListener("click", () => {
@@ -731,50 +1061,37 @@
         off(activeChatRef);
         activeChatRef = null;
       }
-      activePeer = null;
+      currentPeer = null;
       chatScreen.classList.add("hidden");
       mainScreen.classList.remove("hidden");
+      renderChatsList();
     });
 
-    async function sendMessage() {
+    // Отправка зашифрованного сообщения
+    msgForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
       const text = msgInput.value.trim();
-      if (!text || !activePeer) return;
+      if (!text || !currentPeer || !currentUser) return;
 
       msgInput.value = "";
-      const payload = await encryptMessage(activePeer, text);
-      const chatId = getChatId(currentUser, activePeer);
-
-      await push(ref(db, `chats/${chatId}`), {
-        from: currentUser,
-        cipher: payload.cipher,
-        iv: payload.iv || null,
-        encrypted: payload.encrypted,
-        ts: Date.now()
-      });
-    }
-
-    sendBtn.addEventListener("click", sendMessage);
-    msgInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
+      try {
+        const encrypted = await encryptMessageText(text, currentPeer);
+        const chatId = getChatId(currentUser, currentPeer);
+        const chatListRef = ref(db, `chats/${chatId}`);
+        await push(chatListRef, {
+          sender: currentUser,
+          cipher: encrypted.cipher,
+          iv: encrypted.iv,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        console.error("Ошибка отправки:", err);
+        alert("Не удалось отправить сообщение. Убедитесь, что собеседник обновил приложение.");
+      }
     });
 
-    // --- Инициализация ---
-    async function initMainApp() {
-      await ensureUserKeyPair(currentUser);
-      currentUserLabel.textContent = `@${currentUser}`;
-      authScreen.classList.add("hidden");
-      chatScreen.classList.add("hidden");
-      mainScreen.classList.remove("hidden");
-
-      onValue(ref(db, "users"), (snapshot) => {
-        allUsersCache = snapshot.exists() ? snapshot.val() : {};
-        renderUsersAndChats();
-      });
-    }
-
-    if (currentUser) {
-      initMainApp();
-    }
+    // Запуск проверки сохраненной сессии
+    restoreSession();
   </script>
 </body>
 </html>
