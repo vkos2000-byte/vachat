@@ -1238,5 +1238,74 @@
     history.pushState({ page: 'app' }, '');
   });
   </script>  
+  <script>
+  // --- 1. НАСТРОЙКИ ТЕМЫ И ШРИФТА ---
+  function toggleSettings(show) {
+    document.getElementById('settingsModal').style.display = show ? 'flex' : 'none';
+  }
+
+  function setTheme(mode) {
+    if (mode === 'dark') {
+      document.body.classList.add('dark-theme');
+    } else {
+      document.body.classList.remove('dark-theme');
+    }
+    localStorage.setItem('vachat_theme', mode);
+    document.getElementById('theme-light').classList.toggle('active', mode === 'light');
+    document.getElementById('theme-dark').classList.toggle('active', mode === 'dark');
+  }
+
+  function setFontSize(size) {
+    document.documentElement.style.setProperty('--app-font-size', size);
+    localStorage.setItem('vachat_font', size);
+    ['14px', '16px', '19px'].forEach(s => {
+      document.getElementById('font-' + parseInt(s)).classList.toggle('active', s === size);
+    });
+  }
+
+  // Применяем сохранённые настройки при запуске
+  setTheme(localStorage.getItem('vachat_theme') || 'light');
+  setFontSize(localStorage.getItem('vachat_font') || '16px');
+
+  // --- 2. ВИЗУАЛЬНАЯ КНОПКА ФОТО РЯДОМ СО СМАЙЛИКОМ ---
+  function injectPhotoButton() {
+    if (document.getElementById('attachPhotoBtn')) return;
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const emojiBtn = buttons.find(b => b.textContent.includes('😊'));
+    if (emojiBtn && emojiBtn.parentElement) {
+      const photoBtn = document.createElement('button');
+      photoBtn.id = 'attachPhotoBtn';
+      photoBtn.type = 'button';
+      photoBtn.textContent = '📎';
+      photoBtn.title = 'Прикрепить фото';
+      photoBtn.style.cssText = emojiBtn.style.cssText;
+      photoBtn.onclick = () => document.getElementById('photoPicker').click();
+      emojiBtn.parentElement.insertBefore(photoBtn, emojiBtn);
+    }
+  }
+  setInterval(injectPhotoButton, 1000);
+
+  // Сжатие выбранного фото в Base64
+  function onPhotoSelected(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 800 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        window.selectedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        alert('Фото выбрано и сжато!');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+  </script>
 </body>
 </html>
