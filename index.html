@@ -628,7 +628,35 @@
   
 </head>
 <body>
+<!-- Кнопка настроек -->
+<button id="settingsBtn" onclick="toggleSettings(true)" title="Настройки">⚙️</button>
 
+<!-- Модальное окно настроек -->
+<div id="settingsModal" onclick="if(event.target===this) toggleSettings(false)">
+  <div id="settingsBox">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">⚙️ Настройки</h3>
+      <button onclick="toggleSettings(false)" style="border:none; background:none; font-size:20px; color:inherit;">✕</button>
+    </div>
+
+    <div class="set-row">
+      <div><b>Тема оформления:</b></div>
+      <button class="set-btn" id="theme-light" onclick="setTheme('light')">☀️ Светлая</button>
+      <button class="set-btn" id="theme-dark" onclick="setTheme('dark')">🌙 Тёмная</button>
+    </div>
+
+    <div class="set-row">
+      <div><b>Размер шрифта:</b></div>
+      <button class="set-btn" id="font-14" onclick="setFontSize('14px')">Мелкий</button>
+      <button class="set-btn" id="font-16" onclick="setFontSize('16px')">Обычный</button>
+      <button class="set-btn" id="font-19" onclick="setFontSize('19px')">Крупный</button>
+    </div>
+  </div>
+</div>
+
+<!-- Скрытый выбор фото из галереи -->
+<input type="file" id="photoPicker" accept="image/*" style="display:none" onchange="onPhotoSelected(event)">
+  
   <!-- Экран авторизации / регистрации -->
   <div id="auth-screen">
     <div class="auth-card">
